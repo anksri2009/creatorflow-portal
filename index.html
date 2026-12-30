@@ -291,7 +291,10 @@
               <h2 class="text-base font-bold text-white">Storefront Plans &amp; Pricing (₹ INR)</h2>
               <p class="text-xs text-slate-400">Edit plan names, prices, and descriptions that users see when purchasing.</p>
             </div>
-            <button type="button" id="adminSavePlansBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">Save Plan Changes</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="adminResetPlansBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-amber-500 transition">Load Daily + Monthly Defaults</button>
+              <button type="button" id="adminSavePlansBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">Save Plan Changes</button>
+            </div>
           </div>
           <div id="adminPlansEditor" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
         </div>
@@ -429,6 +432,16 @@
           <p class="mt-1 text-xs sm:text-sm text-slate-300">Pick a content &amp; strategy pack tailored to your handle, pay directly via UPI or Razorpay, and receive your custom AI growth deliverables right inside your dashboard.</p>
         </div>
 
+        <!-- Billing Cycle Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm font-bold text-white">Choose a Package</h3>
+          <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+            <button type="button" data-plan-filter="all" class="plan-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition">All Plans</button>
+            <button type="button" data-plan-filter="daily" class="plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Daily Packages</button>
+            <button type="button" data-plan-filter="monthly" class="plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Monthly Packages</button>
+          </div>
+        </div>
+
         <!-- Plans Grid (Populated from Admin Settings) -->
         <div id="userPlansGrid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
 
@@ -518,6 +531,7 @@
             <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
             <button type="button" id="saveGasUrlBtn" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Connect &amp; Sync</button>
           </div>
+          <div id="gasTestStatus" class="mt-2 hidden rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[11px]"></div>
         </div>
 
         <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
@@ -596,24 +610,51 @@ function doPost(e) {
         },
         plans: [
           {
+            id: 'plan_daily_basic',
+            name: 'Daily Reel / Short Pack',
+            price: 99,
+            cycle: 'daily',
+            badge: 'Daily Starter',
+            desc: '1 viral 3-second hook, 45s script, SEO caption, and tiered hashtag pack delivered for today.'
+          },
+          {
+            id: 'plan_daily_pro',
+            name: 'Daily Creator Pro',
+            price: 249,
+            cycle: 'daily',
+            badge: 'Daily Popular',
+            desc: '2 Reels/Shorts scripts, YouTube title & thumbnail concept, plus comment engagement prompts.'
+          },
+          {
+            id: 'plan_daily_dual',
+            name: 'Daily Dual-Platform Pack',
+            price: 499,
+            cycle: 'daily',
+            badge: 'Daily Full',
+            desc: 'Complete daily Instagram + YouTube content pack with trending hooks and CTA strategy.'
+          },
+          {
             id: 'plan_starter',
-            name: 'Starter Content Pack',
+            name: 'Starter Monthly Pack',
             price: 2999,
-            badge: 'Starter',
-            desc: '12 Viral Reel/Short scripts, SEO titles, hashtag sets, and a 7-day organic posting schedule.'
+            cycle: 'monthly',
+            badge: 'Monthly Starter',
+            desc: '12 Viral Reel/Short scripts, SEO titles, hashtag sets, and a 30-day organic posting schedule.'
           },
           {
             id: 'plan_growth',
-            name: 'Growth Partner',
+            name: 'Growth Partner Monthly',
             price: 7500,
+            cycle: 'monthly',
             badge: 'Most Popular',
             desc: '30 Reels/Shorts scripts + hooks, YouTube SEO & thumbnail concepts, plus 5 brand-deal outreach pitches.'
           },
           {
             id: 'plan_agency',
-            name: 'Full Channel Ops',
+            name: 'Full Channel Ops Monthly',
             price: 15000,
-            badge: 'Agency',
+            cycle: 'monthly',
+            badge: 'Monthly Agency',
             desc: 'Complete Instagram + YouTube monthly organic strategy, daily scripts, and monetization funnel setup.'
           }
         ],
@@ -745,31 +786,66 @@ function doPost(e) {
 
       // ==================== GOOGLE SHEETS CLOUD SYNC ====================
       async function pullFromGoogleSheet(silent = false) {
-        if (!gasUrl) return;
+        if (!gasUrl) return { ok: false, reason: 'No Google Apps Script URL configured.' };
         try {
-          const res = await fetch(gasUrl);
-          if (!res.ok) throw new Error('Sync fetch failed');
-          const remote = await res.json();
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(gasUrl + sep + 't=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          let remote = {};
+          try {
+            remote = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error('Sheet returned HTML instead of JSON. Make sure Apps Script is deployed as "Web app" with "Who has access: Anyone".');
+          }
           if (remote && remote.payment && Array.isArray(remote.plans)) {
             db = remote;
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
             if (!silent) showToast('Synced latest data from Google Sheet!');
+          } else if (!silent) {
+            showToast('Connected to empty Google Sheet—save once to initialize.');
           }
+          return { ok: true };
         } catch (e) {
-          if (!silent) showToast('Google Sheet sync unavailable—using local storage.');
+          if (!silent) showToast('Sheet read failed: ' + e.message);
+          return { ok: false, reason: e.message };
         }
       }
 
-      async function pushToGoogleSheet() {
-        if (!gasUrl) return;
+      async function pushToGoogleSheet(showStatus = false) {
+        if (!gasUrl) return { ok: false, reason: 'No URL' };
         try {
-          await fetch(gasUrl, {
+          const res = await fetch(gasUrl, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(db)
           });
-        } catch (e) {}
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          if (text.trim().startsWith('<')) {
+            throw new Error('Apps Script returned HTML login/error page. Redeploy with "Execute as: Me" and "Who has access: Anyone".');
+          }
+          if (showStatus) showToast('Saved to Google Sheet!');
+          return { ok: true };
+        } catch (e) {
+          // Fallback no-cors attempt in case of strict browser redirect policy
+          try {
+            await fetch(gasUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(db)
+            });
+            return { ok: true, fallback: true };
+          } catch (e2) {
+            if (showStatus) showToast('Google Sheet save failed: ' + e.message);
+            return { ok: false, reason: e.message };
+          }
+        }
       }
 
       function updateStatusDots() {
@@ -911,8 +987,15 @@ function doPost(e) {
         db.plans.forEach((plan, idx) => {
           const card = document.createElement('div');
           card.className = 'rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5';
+          const cycle = plan.cycle === 'daily' ? 'daily' : 'monthly';
           card.innerHTML = `
-            <div class="text-[11px] font-bold uppercase text-indigo-400">Tier ${idx + 1}</div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase ${cycle === 'daily' ? 'text-amber-400' : 'text-indigo-400'}">${cycle === 'daily' ? 'Daily Package' : 'Monthly Package'}</span>
+              <select data-plan-field="cycle" data-plan-idx="${idx}" class="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-200">
+                <option value="daily" ${cycle === 'daily' ? 'selected' : ''}>Daily</option>
+                <option value="monthly" ${cycle === 'monthly' ? 'selected' : ''}>Monthly</option>
+              </select>
+            </div>
             <div>
               <label class="mb-1 block text-[11px] text-slate-400">Plan Title</label>
               <input data-plan-field="name" data-plan-idx="${idx}" type="text" value="${escapeHtml(plan.name)}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white" />
@@ -1059,20 +1142,30 @@ function doPost(e) {
         if (view === 'myorders') renderUserOrders();
       }
 
+      let activePlanFilter = 'all';
+
       function renderUserPlans() {
         const grid = document.getElementById('userPlansGrid');
         grid.innerHTML = '';
-        db.plans.forEach(plan => {
+        const filtered = db.plans.filter(p => {
+          const cycle = p.cycle === 'daily' ? 'daily' : 'monthly';
+          return activePlanFilter === 'all' || cycle === activePlanFilter;
+        });
+        filtered.forEach(plan => {
+          const isDaily = plan.cycle === 'daily';
           const card = document.createElement('div');
           card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between';
           card.innerHTML = `
             <div>
-              <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">${escapeHtml(plan.badge || 'Plan')}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full ${isDaily ? 'bg-amber-500/15 text-amber-300' : 'bg-indigo-500/15 text-indigo-300'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(plan.badge || (isDaily ? 'Daily' : 'Monthly'))}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${isDaily ? 'Daily' : 'Monthly'}</span>
+              </div>
               <h3 class="mt-2 text-base font-bold text-white">${escapeHtml(plan.name)}</h3>
-              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)}</p>
+              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)} <span class="text-xs font-normal text-slate-400">${isDaily ? '/ day' : '/ month'}</span></p>
               <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
             </div>
-            <button type="button" data-buy-plan="${plan.id}" class="mt-5 w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition">Select &amp; Pay</button>
+            <button type="button" data-buy-plan="${plan.id}" class="mt-5 w-full rounded-xl ${isDaily ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'} py-2.5 text-xs font-semibold text-white transition">Select &amp; Pay</button>
           `;
           grid.appendChild(card);
         });
@@ -1383,21 +1476,53 @@ function doPost(e) {
 
       document.getElementById('copyGasCodeBtn').addEventListener('click', () => copyText(GAS_TEMPLATE));
 
+      document.querySelectorAll('[data-plan-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePlanFilter = btn.dataset.planFilter;
+          document.querySelectorAll('[data-plan-filter]').forEach(b => {
+            const active = b.dataset.planFilter === activePlanFilter;
+            b.className = 'plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition ' +
+              (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+          });
+          renderUserPlans();
+        });
+      });
+
+      document.getElementById('adminResetPlansBtn').addEventListener('click', async () => {
+        db.plans = JSON.parse(JSON.stringify(defaultDB.plans));
+        await saveDB();
+        renderAdminPayments();
+        showToast('Loaded all 6 Daily & Monthly default packages!');
+      });
+
       document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
         const val = document.getElementById('gasUrlInput').value.trim();
-        if (val && !/^https:\/\/script\.google\.com\//i.test(val)) {
-          return showToast('Please paste a valid https://script.google.com/... Web App URL.');
+        const statusEl = document.getElementById('gasTestStatus');
+        if (val && !/^https:\/\/script\.google\.com\/macros\/s\/.*\/exec$/i.test(val)) {
+          statusEl.className = 'mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300';
+          statusEl.textContent = 'URL must start with https://script.google.com/macros/s/ and end with /exec (not /dev).';
+          return;
         }
         gasUrl = val;
         saveLS(GAS_URL_STORE, gasUrl);
         updateStatusDots();
-        if (gasUrl) {
-          await pushToGoogleSheet();
-          showToast('Connected & synced to your Google Sheet!');
-        } else {
-          showToast('Disconnected Google Sheet sync (using browser storage).');
+        if (!gasUrl) {
+          statusEl.className = 'mt-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] text-slate-300';
+          statusEl.textContent = 'Disconnected Google Sheet sync (using browser storage only).';
+          return;
         }
-        closeModal('syncModal');
+        statusEl.className = 'mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] text-sky-300';
+        statusEl.textContent = 'Testing write & read with your Google Sheet...';
+        const w = await pushToGoogleSheet(false);
+        const r = await pullFromGoogleSheet(true);
+        if (w.ok && r.ok) {
+          statusEl.className = 'mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-300';
+          statusEl.textContent = 'Connected & verified! Check cell A1 in your Google Sheet—your data is saved.';
+          showToast('Google Sheet connected & verified!');
+        } else {
+          statusEl.className = 'mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300';
+          statusEl.textContent = 'Sync failed: ' + (r.reason || w.reason || 'Check Apps Script deployment settings ("Execute as: Me", "Who has access: Anyone").');
+        }
       });
 
       document.getElementById('exportBackupBtn').addEventListener('click', () => {
