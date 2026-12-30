@@ -122,6 +122,22 @@
       <span id="authSyncDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
       <span id="authSyncLabel">Browser storage active · Sync with Google Account in Admin</span>
     </div>
+
+    <!-- Public Daily & Monthly Packages Showcase -->
+    <div class="mt-10 w-full max-w-5xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white sm:text-lg">Daily &amp; Monthly Growth Packages</h2>
+          <p class="text-xs text-slate-400">Browse packages below—create a free account above to order via UPI or Razorpay.</p>
+        </div>
+        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+          <button type="button" data-public-filter="all" class="public-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition">All Plans</button>
+          <button type="button" data-public-filter="daily" class="public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Daily Packages</button>
+          <button type="button" data-public-filter="monthly" class="public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Monthly Packages</button>
+        </div>
+      </div>
+      <div id="publicPlansGrid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
+    </div>
   </div>
 
   <!-- ==================== ADMIN APP SHELL ==================== -->
@@ -682,12 +698,25 @@ function doPost(e) {
         } catch (e) {}
       }
 
+      function ensureDailyAndMonthlyPlans(targetDb) {
+        if (!targetDb || !Array.isArray(targetDb.plans)) return targetDb;
+        const hasDaily = targetDb.plans.some(p => p.cycle === 'daily');
+        if (!hasDaily) {
+          const dailyDefaults = JSON.parse(JSON.stringify(defaultDB.plans.filter(p => p.cycle === 'daily')));
+          targetDb.plans.forEach(p => { if (!p.cycle) p.cycle = 'monthly'; });
+          targetDb.plans = dailyDefaults.concat(targetDb.plans);
+        }
+        return targetDb;
+      }
+
       function loadDB() {
         try {
           const raw = localStorage.getItem(DB_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.payment && Array.isArray(parsed.plans)) return parsed;
+            if (parsed && parsed.payment && Array.isArray(parsed.plans)) {
+              return ensureDailyAndMonthlyPlans(parsed);
+            }
           }
         } catch (e) {}
         return JSON.parse(JSON.stringify(defaultDB));
@@ -802,7 +831,7 @@ function doPost(e) {
             throw new Error('Sheet returned HTML instead of JSON. Make sure Apps Script is deployed as "Web app" with "Who has access: Anyone".');
           }
           if (remote && remote.payment && Array.isArray(remote.plans)) {
-            db = remote;
+            db = ensureDailyAndMonthlyPlans(remote);
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
             if (!silent) showToast('Synced latest data from Google Sheet!');
           } else if (!silent) {
@@ -887,6 +916,7 @@ function doPost(e) {
         if (!session) {
           document.getElementById('authScreen').classList.remove('hidden');
           setAuthTab('signin');
+          renderPublicPlans();
           return;
         }
         if (session.role === 'admin') {
@@ -1166,6 +1196,36 @@ function doPost(e) {
               <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
             </div>
             <button type="button" data-buy-plan="${plan.id}" class="mt-5 w-full rounded-xl ${isDaily ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'} py-2.5 text-xs font-semibold text-white transition">Select &amp; Pay</button>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      let publicPlanFilter = 'all';
+
+      function renderPublicPlans() {
+        const grid = document.getElementById('publicPlansGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const filtered = db.plans.filter(p => {
+          const cycle = p.cycle === 'daily' ? 'daily' : 'monthly';
+          return publicPlanFilter === 'all' || cycle === publicPlanFilter;
+        });
+        filtered.forEach(plan => {
+          const isDaily = plan.cycle === 'daily';
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between text-left';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full ${isDaily ? 'bg-amber-500/15 text-amber-300' : 'bg-indigo-500/15 text-indigo-300'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(plan.badge || (isDaily ? 'Daily' : 'Monthly'))}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${isDaily ? 'Daily' : 'Monthly'}</span>
+              </div>
+              <h3 class="mt-2 text-base font-bold text-white">${escapeHtml(plan.name)}</h3>
+              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)} <span class="text-xs font-normal text-slate-400">${isDaily ? '/ day' : '/ month'}</span></p>
+              <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
+            </div>
+            <button type="button" data-public-buy="${plan.id}" class="mt-5 w-full rounded-xl ${isDaily ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'} py-2.5 text-xs font-semibold text-white transition">Create Account to Buy</button>
           `;
           grid.appendChild(card);
         });
@@ -1475,6 +1535,26 @@ function doPost(e) {
       });
 
       document.getElementById('copyGasCodeBtn').addEventListener('click', () => copyText(GAS_TEMPLATE));
+
+      document.querySelectorAll('[data-public-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          publicPlanFilter = btn.dataset.publicFilter;
+          document.querySelectorAll('[data-public-filter]').forEach(b => {
+            const active = b.dataset.publicFilter === publicPlanFilter;
+            b.className = 'public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition ' +
+              (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+          });
+          renderPublicPlans();
+        });
+      });
+
+      document.getElementById('publicPlansGrid').addEventListener('click', (e) => {
+        const pid = e.target.getAttribute('data-public-buy');
+        if (!pid) return;
+        setAuthTab('signup');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Create a free account to pay via UPI / Razorpay.');
+      });
 
       document.querySelectorAll('[data-plan-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
