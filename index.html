@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreatorFlow AI — Admin &amp; Client Growth Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090e1a;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+    }
+    .agent-card {
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .agent-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+    .agent-card.active {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.12);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== AUTH GATE (SIGN IN / SIGN UP / ADMIN) ==================== -->
+  <div id="authScreen" class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <div class="mb-6 flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
+        <i data-lucide="sparkles" class="h-6 w-6 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-white">CreatorFlow AI</h1>
+        <p class="text-xs text-slate-400">Organic Instagram &amp; YouTube Growth Portal</p>
+      </div>
+    </div>
+
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <!-- Auth Mode Tabs -->
+      <div class="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-slate-950 p-1 border border-slate-800">
+        <button type="button" data-auth-tab="signin" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">User Login</button>
+        <button type="button" data-auth-tab="signup" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">Create Account</button>
+        <button type="button" data-auth-tab="admin" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">Admin</button>
+      </div>
+
+      <!-- User Sign In Form -->
+      <form id="userSignInForm" class="auth-form space-y-4">
+        <div>
+          <label for="loginEmail" class="mb-1 block text-xs font-semibold text-slate-300">Email Address</label>
+          <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="loginPassword" class="mb-1 block text-xs font-semibold text-slate-300">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Sign In to Member Portal</button>
+        <p class="text-center text-xs text-slate-400">New here? Switch to <button type="button" data-auth-tab="signup" class="font-semibold text-indigo-400 hover:underline">Create Account</button> to browse &amp; purchase plans.</p>
+      </form>
+
+      <!-- User Sign Up Form -->
+      <form id="userSignUpForm" class="auth-form hidden space-y-3.5">
+        <div>
+          <label for="regName" class="mb-1 block text-xs font-semibold text-slate-300">Full Name</label>
+          <input id="regName" type="text" required placeholder="Your name" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="regEmail" class="mb-1 block text-xs font-semibold text-slate-300">Email Address</label>
+          <input id="regEmail" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="regHandle" class="mb-1 block text-xs font-semibold text-slate-300">Instagram / YT ID</label>
+            <input id="regHandle" type="text" required placeholder="@yourhandle" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="regNiche" class="mb-1 block text-xs font-semibold text-slate-300">Channel Niche</label>
+            <input id="regNiche" type="text" required placeholder="e.g., Tech, Vlogs" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="regPassword" class="mb-1 block text-xs font-semibold text-slate-300">Create Password</label>
+          <input id="regPassword" type="password" required minlength="4" placeholder="At least 4 characters" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">Create Free Member Account</button>
+      </form>
+
+      <!-- Admin Sign In Form -->
+      <form id="adminSignInForm" class="auth-form hidden space-y-4">
+        <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-200">
+          Owner access only. Manage payment VPA, pricing tiers, client orders, AI agents, and Google Sheet cloud storage.
+        </div>
+        <div>
+          <label for="adminUser" class="mb-1 block text-xs font-semibold text-slate-300">Admin User ID</label>
+          <input id="adminUser" type="text" required placeholder="Enter admin ID" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="adminPass" class="mb-1 block text-xs font-semibold text-slate-300">Admin Password</label>
+          <input id="adminPass" type="password" required placeholder="Enter admin password" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Sign In as Admin</button>
+      </form>
+
+      <div id="authError" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300"></div>
+    </div>
+
+    <div class="mt-5 flex items-center gap-2 text-[11px] text-slate-500">
+      <span id="authSyncDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      <span id="authSyncLabel">Browser storage active · Sync with Google Account in Admin</span>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN APP SHELL ==================== -->
+  <div id="adminApp" class="hidden min-h-screen">
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
+            <i data-lucide="shield-check" class="h-5 w-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="truncate text-sm font-bold text-white sm:text-base">CreatorFlow AI</span>
+              <span class="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">ADMIN</span>
+            </div>
+            <p class="hidden text-[11px] text-slate-400 sm:block">Owner Control Center &amp; Live Storefront Manager</p>
+          </div>
+        </div>
+
+        <div class="hidden rounded-lg bg-slate-900 p-1 border border-slate-800 lg:flex">
+          <button type="button" data-admin-nav="orders" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Orders &amp; Users <span id="adminOrderBadge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px]">0</span></button>
+          <button type="button" data-admin-nav="payments" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Payment VPA &amp; Plans</button>
+          <button type="button" data-admin-nav="studio" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">AI Agents Studio</button>
+          <button type="button" data-admin-nav="revenue" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Revenue</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="openSyncModalBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500 transition">
+            <span id="syncDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+            <span id="syncLabel" class="hidden sm:inline">Google Sync</span>
+          </button>
+          <button type="button" id="openApiModalBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500 transition">
+            <span id="apiDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+            <span id="apiLabel" class="hidden sm:inline">Gemini AI</span>
+          </button>
+          <button type="button" id="adminLogoutBtn" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">Logout</button>
+        </div>
+      </div>
+
+      <!-- Mobile Admin Nav -->
+      <div class="flex gap-1 overflow-x-auto border-t border-slate-800 px-4 py-2 lg:hidden">
+        <button type="button" data-admin-nav="orders" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Orders &amp; Users</button>
+        <button type="button" data-admin-nav="payments" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Payment VPA &amp; Plans</button>
+        <button type="button" data-admin-nav="studio" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">AI Studio</button>
+        <button type="button" data-admin-nav="revenue" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Revenue</button>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <!-- ADMIN VIEW 1: ORDERS & USERS -->
+      <section id="admin-view-orders" class="admin-view space-y-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Registered Users</p>
+            <p id="kpiUsers" class="mt-1 text-2xl font-extrabold text-white">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Total Orders</p>
+            <p id="kpiOrders" class="mt-1 text-2xl font-extrabold text-indigo-400">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Approved Revenue</p>
+            <p id="kpiRevenue" class="mt-1 text-2xl font-extrabold text-emerald-400">₹0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-slate-400">Live Customer VPA</p>
+            <p id="kpiLiveVpa" class="mt-1 truncate text-sm font-bold text-amber-300">yourname@upi</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Shown to all buyers</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Client Purchase Orders</h2>
+              <p class="text-xs text-slate-400">Verify UPI UTR / Razorpay payment references, approve orders, and deliver AI growth packs.</p>
+            </div>
+            <button type="button" id="pullCloudBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500 transition">
+              <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i> Sync Now
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-900/80 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Client / Handle</th>
+                  <th class="px-4 py-3">Plan &amp; Goal</th>
+                  <th class="px-4 py-3">Payment Ref (UTR)</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="border-b border-slate-800 px-5 py-4">
+            <h2 class="text-sm font-bold text-white">Registered Member Accounts</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-900/80 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Name</th>
+                  <th class="px-4 py-3">Email</th>
+                  <th class="px-4 py-3">Social Handle</th>
+                  <th class="px-4 py-3">Niche</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW 2: PAYMENT VPA & PLANS -->
+      <section id="admin-view-payments" class="admin-view hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/25">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Live Payment Settings (Visible to All Users)</h2>
+              <p class="text-xs text-slate-400">Anything you save here immediately updates the UPI QR code and Razorpay button on the Customer Checkout page.</p>
+            </div>
+            <button type="button" id="adminSavePaymentBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition">
+              <i data-lucide="save" class="h-4 w-4"></i> Save &amp; Publish to Users
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div class="space-y-4 lg:col-span-7">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="cfgUpiId" class="mb-1 block text-xs font-semibold text-slate-300">Your UPI ID (VPA)</label>
+                  <input id="cfgUpiId" type="text" placeholder="yourname@okaxis" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgMerchantName" class="mb-1 block text-xs font-semibold text-slate-300">Payee / Studio Name</label>
+                  <input id="cfgMerchantName" type="text" placeholder="CreatorFlow Studio" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="cfgRazorpayUrl" class="mb-1 block text-xs font-semibold text-slate-300">Razorpay Payment Page URL (Optional)</label>
+                <input id="cfgRazorpayUrl" type="url" placeholder="https://rzp.io/l/your-payment-page" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="cfgSupportContact" class="mb-1 block text-xs font-semibold text-slate-300">Support WhatsApp / Email (Shown to Buyers)</label>
+                <input id="cfgSupportContact" type="text" placeholder="support@yourstudio.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/80 p-5 text-center lg:col-span-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Buyer QR Preview</p>
+              <div class="my-3 rounded-2xl bg-white p-3">
+                <div id="adminQrPreview" class="flex h-40 w-40 items-center justify-center"></div>
+              </div>
+              <p id="adminQrLabel" class="text-xs font-semibold text-slate-300">UPI: yourname@upi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editable Service Plans -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Storefront Plans &amp; Pricing (₹ INR)</h2>
+              <p class="text-xs text-slate-400">Edit plan names, prices, and descriptions that users see when purchasing.</p>
+            </div>
+            <button type="button" id="adminSavePlansBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">Save Plan Changes</button>
+          </div>
+          <div id="adminPlansEditor" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW 3: AI AGENTS STUDIO -->
+      <section id="admin-view-studio" class="admin-view hidden space-y-6">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button type="button" data-agent="hooks" class="agent-card active glass-card rounded-2xl p-4 text-left">
+            <h3 class="text-sm font-bold text-white">Viral Hook &amp; Script Agent</h3>
+            <p class="mt-1 text-xs text-slate-400">3-second hooks &amp; retention scripts.</p>
+          </button>
+          <button type="button" data-agent="seo" class="agent-card glass-card rounded-2xl p-4 text-left">
+            <h3 class="text-sm font-bold text-white">SEO &amp; Thumbnail Agent</h3>
+            <p class="mt-1 text-xs text-slate-400">High-CTR titles &amp; hashtag packs.</p>
+          </button>
+          <button type="button" data-agent="calendar" class="agent-card glass-card rounded-2xl p-4 text-left">
+            <h3 class="text-sm font-bold text-white">7-Day Growth Planner</h3>
+            <p class="mt-1 text-xs text-slate-400">Weekly organic posting schedule.</p>
+          </button>
+          <button type="button" data-agent="monetize" class="agent-card glass-card rounded-2xl p-4 text-left">
+            <h3 class="text-sm font-bold text-white">Monetization &amp; Pitch Agent</h3>
+            <p class="mt-1 text-xs text-slate-400">Brand outreach &amp; funnel offers.</p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <form id="adminAgentForm" class="glass-card rounded-2xl p-5 space-y-4 lg:col-span-5">
+            <h3 id="studioAgentTitle" class="text-base font-bold text-white">Viral Hook &amp; Script Agent</h3>
+            <div>
+              <label for="studioTargetOrder" class="mb-1 block text-xs font-semibold text-slate-300">Generate For (Own ID or Client Order)</label>
+              <select id="studioTargetOrder" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="studioHandle" class="mb-1 block text-xs font-semibold text-slate-300">Handle</label>
+                <input id="studioHandle" type="text" value="@my_admin_channel" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="studioPlatform" class="mb-1 block text-xs font-semibold text-slate-300">Platform</label>
+                <select id="studioPlatform" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+                  <option value="Instagram Reels">Instagram Reels</option>
+                  <option value="YouTube Shorts">YouTube Shorts</option>
+                  <option value="YouTube Long-Form">YouTube Long-Form</option>
+                  <option value="Instagram & YouTube">Both</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="studioTopic" class="mb-1 block text-xs font-semibold text-slate-300">Topic / Campaign Focus</label>
+              <input id="studioTopic" type="text" value="3 free AI tools that save 2 hours a day" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" id="studioRunBtn" class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Run Agent</button>
+              <button type="button" id="studioRunAllBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:border-indigo-500 transition">Full Pack</button>
+            </div>
+          </form>
+
+          <div class="glass-card flex flex-col rounded-2xl p-5 lg:col-span-7">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <span class="text-sm font-bold text-white">Generated Output</span>
+              <div class="flex gap-2">
+                <button type="button" id="studioCopyBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white">Copy</button>
+                <button type="button" id="studioDeliverBtn" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">Deliver to Selected Order</button>
+              </div>
+            </div>
+            <div id="studioOutput" class="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs sm:text-sm leading-relaxed text-slate-200 min-h-[280px] max-h-[440px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW 4: REVENUE PLANNER -->
+      <section id="admin-view-revenue" class="admin-view hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="glass-card rounded-2xl p-5 space-y-4 lg:col-span-5">
+            <h2 class="text-base font-bold text-white">Owner Revenue Estimator</h2>
+            <div>
+              <div class="flex justify-between text-xs font-semibold"><label for="calcClients">Paying Clients</label><span id="calcClientsVal" class="text-indigo-400">5</span></div>
+              <input id="calcClients" type="range" min="0" max="30" value="5" class="mt-1.5 w-full accent-indigo-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold"><label for="calcFee">Avg. Monthly Fee (₹)</label><span id="calcFeeVal" class="text-indigo-400">₹7,500</span></div>
+              <input id="calcFee" type="range" min="1000" max="25000" step="500" value="7500" class="mt-1.5 w-full accent-indigo-500" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold"><label for="calcViews">Own Channel Monthly Views</label><span id="calcViewsVal" class="text-emerald-400">100,000</span></div>
+              <input id="calcViews" type="range" min="10000" max="2000000" step="10000" value="100000" class="mt-1.5 w-full accent-emerald-500" />
+            </div>
+            <div class="rounded-xl bg-slate-900 p-4 border border-slate-800 space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-slate-400">Client Revenue / mo</span><span id="revClient" class="font-bold text-indigo-300">₹37,500</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Own Channel Est. (₹45 RPM)</span><span id="revOwn" class="font-bold text-emerald-300">₹4,500</span></div>
+              <div class="flex justify-between border-t border-slate-800 pt-2 text-sm font-extrabold text-white"><span>Estimated Total / mo</span><span id="revTotal">₹42,000</span></div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 lg:col-span-7">
+            <h3 class="mb-3 text-sm font-bold text-white">6-Month Projected Revenue (INR)</h3>
+            <div class="relative h-64 w-full">
+              <canvas id="adminRevChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== USER / CUSTOMER PORTAL ==================== -->
+  <div id="userApp" class="hidden min-h-screen">
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600">
+            <i data-lucide="sparkles" class="h-5 w-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="block truncate text-sm font-bold text-white sm:text-base" id="userBrandName">CreatorFlow Studio</span>
+            <span class="block truncate text-[11px] text-slate-400" id="userWelcomeSub">Welcome</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800">
+            <button type="button" data-user-nav="store" class="user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Buy Growth Plans</button>
+            <button type="button" data-user-nav="myorders" class="user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">My Orders <span id="userOrderCount" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px]">0</span></button>
+          </div>
+          <button type="button" id="userLogoutBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      <!-- USER VIEW 1: STOREFRONT & CHECKOUT -->
+      <section id="user-view-store" class="user-view space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-indigo-950/60 to-slate-900">
+          <h2 class="text-lg font-extrabold text-white sm:text-xl">Grow Your Instagram &amp; YouTube Organically</h2>
+          <p class="mt-1 text-xs sm:text-sm text-slate-300">Pick a content &amp; strategy pack tailored to your handle, pay directly via UPI or Razorpay, and receive your custom AI growth deliverables right inside your dashboard.</p>
+        </div>
+
+        <!-- Plans Grid (Populated from Admin Settings) -->
+        <div id="userPlansGrid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
+
+        <!-- Checkout Box -->
+        <div id="userCheckoutBox" class="glass-card hidden rounded-2xl p-5 sm:p-6 border border-emerald-500/30">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Direct Checkout</span>
+              <h3 id="checkoutPlanTitle" class="text-base font-bold text-white">Selected Plan</h3>
+            </div>
+            <span id="checkoutPlanPrice" class="text-xl font-extrabold text-emerald-400">₹0</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <!-- Admin's Live UPI QR & Razorpay -->
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/80 p-5 text-center lg:col-span-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Step 1: Pay via UPI or Razorpay</p>
+              <div class="my-3 rounded-2xl bg-white p-3 shadow-lg">
+                <div id="userCheckoutQr" class="flex h-44 w-44 items-center justify-center"></div>
+              </div>
+              <p id="checkoutVpaDisplay" class="text-xs font-semibold text-white">UPI: yourname@upi</p>
+              <div class="mt-3 flex w-full gap-2">
+                <button type="button" id="userCopyVpaBtn" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500">Copy UPI ID</button>
+                <button type="button" id="userRazorpayBtn" class="hidden flex-1 rounded-xl bg-sky-600 py-2 text-xs font-semibold text-white hover:bg-sky-500">Pay via Razorpay</button>
+              </div>
+            </div>
+
+            <!-- Order Confirmation Form -->
+            <form id="userOrderForm" class="space-y-3.5 lg:col-span-7">
+              <p class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 2: Submit Your Channel Details &amp; Payment Ref</p>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="orderHandle" class="mb-1 block text-xs font-semibold text-slate-300">Instagram / YouTube ID</label>
+                  <input id="orderHandle" type="text" required class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label for="orderPlatform" class="mb-1 block text-xs font-semibold text-slate-300">Platform</label>
+                  <select id="orderPlatform" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+                    <option value="Instagram Reels">Instagram Reels</option>
+                    <option value="YouTube Shorts">YouTube Shorts</option>
+                    <option value="YouTube Long-Form">YouTube Long-Form</option>
+                    <option value="Instagram & YouTube">Both</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="orderGoal" class="mb-1 block text-xs font-semibold text-slate-300">What topics or goals do you want us to focus on?</label>
+                <input id="orderGoal" type="text" required placeholder="e.g., Daily tech tips to reach 50k organic followers" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="orderUtr" class="mb-1 block text-xs font-semibold text-slate-300">UPI Transaction ID / UTR Number</label>
+                <input id="orderUtr" type="text" required placeholder="e.g., 436281920411" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">Submit Order &amp; Request Deliverables</button>
+              <p id="checkoutSupportNote" class="text-[11px] text-slate-400"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- USER VIEW 2: MY ORDERS & DELIVERABLES -->
+      <section id="user-view-myorders" class="user-view hidden space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">My Orders &amp; Deliverables</h2>
+          <p class="text-xs text-slate-400">Track verification status and copy your custom AI growth packs once delivered by Admin.</p>
+        </div>
+        <div id="userOrdersList" class="space-y-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE ACCOUNT CLOUD SYNC ==================== -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Link Storage to Your Google Account (Free Google Sheets DB)</h3>
+          <p class="text-xs text-slate-400">Persist your VPA, plans, user accounts, and orders in your own Google Drive so they never vanish and sync across devices.</p>
+        </div>
+        <button type="button" data-close-modal="syncModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-300">
+        <div>
+          <label for="gasUrlInput" class="mb-1 block font-semibold text-white">Google Apps Script Web App URL</label>
+          <div class="flex gap-2">
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+            <button type="button" id="saveGasUrlBtn" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Connect &amp; Sync</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-indigo-300">2-Minute Free Setup in Your Google Account:</span>
+            <button type="button" id="copyGasCodeBtn" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500">Copy Apps Script Code</button>
+          </div>
+          <ol class="list-decimal space-y-1 pl-4 text-slate-300">
+            <li>Open a new Google Sheet in your Google account → click <strong>Extensions → Apps Script</strong>.</li>
+            <li>Paste the code below, save it, then click <strong>Deploy → New deployment → Web app</strong>.</li>
+            <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click Deploy and paste the Web App URL above.</li>
+          </ol>
+          <pre id="gasCodeBlock" class="mt-2 max-h-40 overflow-y-auto rounded-lg bg-slate-950 p-3 text-[11px] text-emerald-300 border border-slate-800"></pre>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+          <div class="flex gap-2">
+            <button type="button" id="exportBackupBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500">Download JSON Backup</button>
+            <label class="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500">
+              Restore Backup <input id="importBackupInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <button type="button" data-close-modal="syncModal" class="rounded-lg bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GEMINI API KEY ==================== -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Connect Free Gemini API Key</h3>
+        <button type="button" data-close-modal="apiModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <p class="mb-3 text-xs text-slate-300">Paste a free Google AI Studio key to power live AI deliverables, or leave blank to use Smart Demo templates.</p>
+      <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" id="clearApiBtn" class="rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-rose-300">Clear</button>
+        <button type="button" id="saveApiBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl"></div>
+
+  <script>
+    (function () {
+      const DB_KEY = 'creatorflow_portal_db_v2';
+      const SESSION_KEY = 'creatorflow_portal_session_v2';
+      const API_KEY_STORE = 'creatorflow_portal_gemini_v2';
+      const GAS_URL_STORE = 'creatorflow_portal_gas_url_v2';
+
+      // Default Admin credentials verifier (SHA-256 hex for admin / sri2009@ank)
+      const ADMIN_ID = 'admin';
+      const ADMIN_PASS_HASH = 'fdf934f649e8ab07cee0a65fc969b7e83aac2828a1997f33452dd845ed6ac97c';
+
+      const GAS_TEMPLATE = `function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = sheet.getRange('A1').getValue() || '{}';
+  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  sheet.getRange('A1').setValue(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      const defaultDB = {
+        payment: {
+          upiId: 'yourname@upi',
+          merchantName: 'CreatorFlow Studio',
+          razorpayUrl: '',
+          supportContact: 'support@creatorflow.in'
+        },
+        plans: [
+          {
+            id: 'plan_starter',
+            name: 'Starter Content Pack',
+            price: 2999,
+            badge: 'Starter',
+            desc: '12 Viral Reel/Short scripts, SEO titles, hashtag sets, and a 7-day organic posting schedule.'
+          },
+          {
+            id: 'plan_growth',
+            name: 'Growth Partner',
+            price: 7500,
+            badge: 'Most Popular',
+            desc: '30 Reels/Shorts scripts + hooks, YouTube SEO & thumbnail concepts, plus 5 brand-deal outreach pitches.'
+          },
+          {
+            id: 'plan_agency',
+            name: 'Full Channel Ops',
+            price: 15000,
+            badge: 'Agency',
+            desc: 'Complete Instagram + YouTube monthly organic strategy, daily scripts, and monetization funnel setup.'
+          }
+        ],
+        users: [],
+        orders: []
+      };
+
+      let db = loadDB();
+      let session = loadSession();
+      let apiKey = loadLS(API_KEY_STORE, '');
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxk20BahZtWal5v5QCiX3BnzML4YddRbmyRnhsWd2x2wi_dzMOvor6kp7JnUC521B0o4Q/exec';
+      let gasUrl = loadLS(GAS_URL_STORE, DEFAULT_GAS_URL);
+      let selectedAgent = 'hooks';
+      let selectedCheckoutPlanId = null;
+      let lastStudioOutput = '';
+      let revChart = null;
+
+      function loadLS(k, fallback) {
+        try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
+      }
+      function saveLS(k, v) {
+        try {
+          if (v) localStorage.setItem(k, v);
+          else localStorage.removeItem(k);
+        } catch (e) {}
+      }
+
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.payment && Array.isArray(parsed.plans)) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaultDB));
+      }
+
+      async function saveDB(pushCloud = true) {
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+        if (pushCloud && gasUrl) {
+          await pushToGoogleSheet();
+        }
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function setSession(s) {
+        session = s;
+        try {
+          if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+      }
+
+      async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return str;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function formatINR(n) {
+        return '₹' + Number(n || 0).toLocaleString('en-IN');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function copyText(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function buildUpiUri(amount, note) {
+        const pa = encodeURIComponent(db.payment.upiId || 'yourname@upi');
+        const pn = encodeURIComponent(db.payment.merchantName || 'CreatorFlow Studio');
+        const am = encodeURIComponent(String(amount || 0));
+        const tn = encodeURIComponent(note || 'Growth Plan');
+        return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+      }
+
+      function renderQR(containerId, uri, size) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        if (window.QRCode) {
+          new window.QRCode(el, {
+            text: uri,
+            width: size,
+            height: size,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } else {
+          el.innerHTML = '<span class="text-xs text-slate-700">QR ready online</span>';
+        }
+      }
+
+      // ==================== GOOGLE SHEETS CLOUD SYNC ====================
+      async function pullFromGoogleSheet(silent = false) {
+        if (!gasUrl) return;
+        try {
+          const res = await fetch(gasUrl);
+          if (!res.ok) throw new Error('Sync fetch failed');
+          const remote = await res.json();
+          if (remote && remote.payment && Array.isArray(remote.plans)) {
+            db = remote;
+            try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+            if (!silent) showToast('Synced latest data from Google Sheet!');
+          }
+        } catch (e) {
+          if (!silent) showToast('Google Sheet sync unavailable—using local storage.');
+        }
+      }
+
+      async function pushToGoogleSheet() {
+        if (!gasUrl) return;
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(db)
+          });
+        } catch (e) {}
+      }
+
+      function updateStatusDots() {
+        const synced = Boolean(gasUrl);
+        document.getElementById('syncDot').className = 'h-2 w-2 rounded-full ' + (synced ? 'bg-emerald-400' : 'bg-amber-400');
+        document.getElementById('syncLabel').textContent = synced ? 'Google Synced' : 'Google Sync';
+        document.getElementById('authSyncLabel').textContent = synced
+          ? 'Google Account Sheet sync connected'
+          : 'Browser storage active · Connect Google Sheet in Admin';
+
+        document.getElementById('apiDot').className = 'h-2 w-2 rounded-full ' + (apiKey ? 'bg-emerald-400' : 'bg-amber-400');
+        document.getElementById('apiLabel').textContent = apiKey ? 'Gemini Live' : 'Smart Demo';
+      }
+
+      // ==================== AUTH ROUTING ====================
+      function setAuthTab(tab) {
+        document.getElementById('authError').classList.add('hidden');
+        document.querySelectorAll('.auth-tab').forEach(btn => {
+          const active = btn.dataset.authTab === tab;
+          btn.className = 'auth-tab rounded-lg py-2 text-xs font-semibold transition ' +
+            (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+        });
+        document.getElementById('userSignInForm').classList.toggle('hidden', tab !== 'signin');
+        document.getElementById('userSignUpForm').classList.toggle('hidden', tab !== 'signup');
+        document.getElementById('adminSignInForm').classList.toggle('hidden', tab !== 'admin');
+      }
+
+      function showAuthError(msg) {
+        const el = document.getElementById('authError');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function renderAppForSession() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('adminApp').classList.add('hidden');
+        document.getElementById('userApp').classList.add('hidden');
+
+        if (!session) {
+          document.getElementById('authScreen').classList.remove('hidden');
+          setAuthTab('signin');
+          return;
+        }
+        if (session.role === 'admin') {
+          document.getElementById('adminApp').classList.remove('hidden');
+          switchAdminView('orders');
+        } else {
+          document.getElementById('userApp').classList.remove('hidden');
+          renderUserPortalHeader();
+          switchUserView('store');
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ==================== ADMIN VIEWS ====================
+      function switchAdminView(view) {
+        document.querySelectorAll('.admin-view').forEach(el => el.classList.add('hidden'));
+        document.getElementById('admin-view-' + view).classList.remove('hidden');
+        document.querySelectorAll('.admin-nav-tab').forEach(btn => {
+          const active = btn.dataset.adminNav === view;
+          btn.className = 'admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition ' +
+            (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+        });
+        if (view === 'orders') renderAdminOrders();
+        if (view === 'payments') renderAdminPayments();
+        if (view === 'studio') renderAdminStudioOptions();
+        if (view === 'revenue') updateAdminRevenue();
+      }
+
+      function renderAdminOrders() {
+        document.getElementById('kpiUsers').textContent = db.users.length;
+        document.getElementById('kpiOrders').textContent = db.orders.length;
+        document.getElementById('adminOrderBadge').textContent = db.orders.length;
+        const approvedRev = db.orders.filter(o => o.status !== 'Pending').reduce((s, o) => s + Number(o.amount || 0), 0);
+        document.getElementById('kpiRevenue').textContent = formatINR(approvedRev);
+        document.getElementById('kpiLiveVpa').textContent = db.payment.upiId || 'Not set';
+
+        const tbody = document.getElementById('adminOrdersBody');
+        tbody.innerHTML = '';
+        if (db.orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">No client orders yet. When users sign up and purchase a plan, their orders appear here.</td></tr>';
+        } else {
+          db.orders.forEach(ord => {
+            const tr = document.createElement('tr');
+            const statusCls = ord.status === 'Delivered'
+              ? 'bg-emerald-500/15 text-emerald-300'
+              : ord.status === 'Approved'
+                ? 'bg-sky-500/15 text-sky-300'
+                : 'bg-amber-500/15 text-amber-300';
+            tr.innerHTML = `
+              <td class="px-4 py-3">
+                <div class="font-bold text-white">${escapeHtml(ord.handle)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(ord.userEmail)} · ${escapeHtml(ord.platform)}</div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-semibold text-indigo-300">${escapeHtml(ord.planName)} (${formatINR(ord.amount)})</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(ord.goal)}</div>
+              </td>
+              <td class="px-4 py-3 font-mono text-xs text-slate-200">${escapeHtml(ord.utr)}</td>
+              <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}">${escapeHtml(ord.status)}</span></td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex flex-wrap justify-end gap-1.5">
+                  ${ord.status === 'Pending' ? `<button type="button" data-approve-order="${ord.id}" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500">Approve</button>` : ''}
+                  <button type="button" data-fulfill-order="${ord.id}" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500">Open in AI Studio</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        const ubody = document.getElementById('adminUsersBody');
+        ubody.innerHTML = '';
+        if (db.users.length === 0) {
+          ubody.innerHTML = '<tr><td colspan="4" class="px-4 py-5 text-center text-xs text-slate-400">No registered users yet.</td></tr>';
+        } else {
+          db.users.forEach(u => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="px-4 py-3 font-semibold text-white">${escapeHtml(u.name)}</td>
+              <td class="px-4 py-3 text-slate-300">${escapeHtml(u.email)}</td>
+              <td class="px-4 py-3 text-indigo-300">${escapeHtml(u.handle)}</td>
+              <td class="px-4 py-3 text-slate-400">${escapeHtml(u.niche)}</td>
+            `;
+            ubody.appendChild(tr);
+          });
+        }
+      }
+
+      function renderAdminPayments() {
+        document.getElementById('cfgUpiId').value = db.payment.upiId || '';
+        document.getElementById('cfgMerchantName').value = db.payment.merchantName || '';
+        document.getElementById('cfgRazorpayUrl').value = db.payment.razorpayUrl || '';
+        document.getElementById('cfgSupportContact').value = db.payment.supportContact || '';
+        refreshAdminQrPreview();
+
+        const plansBox = document.getElementById('adminPlansEditor');
+        plansBox.innerHTML = '';
+        db.plans.forEach((plan, idx) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5';
+          card.innerHTML = `
+            <div class="text-[11px] font-bold uppercase text-indigo-400">Tier ${idx + 1}</div>
+            <div>
+              <label class="mb-1 block text-[11px] text-slate-400">Plan Title</label>
+              <input data-plan-field="name" data-plan-idx="${idx}" type="text" value="${escapeHtml(plan.name)}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-slate-400">Price (₹ INR)</label>
+              <input data-plan-field="price" data-plan-idx="${idx}" type="number" min="1" value="${Number(plan.price)}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] text-slate-400">What Buyer Gets</label>
+              <textarea data-plan-field="desc" data-plan-idx="${idx}" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white">${escapeHtml(plan.desc)}</textarea>
+            </div>
+          `;
+          plansBox.appendChild(card);
+        });
+      }
+
+      function refreshAdminQrPreview() {
+        const upi = document.getElementById('cfgUpiId').value.trim() || 'yourname@upi';
+        const merchant = document.getElementById('cfgMerchantName').value.trim() || 'CreatorFlow Studio';
+        document.getElementById('adminQrLabel').textContent = 'UPI: ' + upi;
+        const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(merchant)}&am=7500&cu=INR&tn=${encodeURIComponent('Growth Plan')}`;
+        renderQR('adminQrPreview', uri, 160);
+      }
+
+      function renderAdminStudioOptions() {
+        const sel = document.getElementById('studioTargetOrder');
+        sel.innerHTML = '<option value="own">My Own Admin ID (Free)</option>';
+        db.orders.forEach(ord => {
+          const opt = document.createElement('option');
+          opt.value = ord.id;
+          opt.textContent = `Order: ${ord.handle} — ${ord.planName} (${ord.status})`;
+          sel.appendChild(opt);
+        });
+      }
+
+      function buildDemoPack(agentKey, handle, platform, topic) {
+        if (agentKey === 'hooks') {
+          return `VIRAL HOOK & SCRIPT PACK — ${handle} (${platform})\nTopic: ${topic}\n\n• Hook 1: "Stop scrolling—here is the ₹0 shortcut for ${topic}."\n• Hook 2: "Most creators get ${topic} backwards. Watch this 30-second fix."\n• Script Structure: 0-3s Hook -> 3-15s Problem -> 15-35s 3 Crisp Steps -> 35-45s Save & Follow CTA.`;
+        }
+        if (agentKey === 'seo') {
+          return `SEO & THUMBNAIL PACK — ${handle} (${platform})\nTopic: ${topic}\n\n• High-CTR Title 1: ${topic} (Complete Free Guide)\n• High-CTR Title 2: I Tested ${topic} for 7 Days — Real Results\n• Thumbnail Idea: Split before/after visual with 3-word bold text: "₹0 SYSTEM"\n• Hashtags: #organicgrowth #reelsindia #youtubegrowth #contentcreator`;
+        }
+        if (agentKey === 'calendar') {
+          return `7-DAY ORGANIC CONTENT CALENDAR — ${handle}\nCore Theme: ${topic}\n\n• Mon: Myth-buster Reel/Short\n• Tue: Step-by-step tutorial on ${topic}\n• Wed: Interactive poll / carousel\n• Thu: Real case study demo\n• Fri: 20-second quick hack\n• Sat: Reply to top comment with video\n• Sun: Weekly recap + follower CTA`;
+        }
+        return `MONETIZATION & PITCH PACK — ${handle}\nFocus: ${topic}\n\n• Stream 1: Niche affiliate tools in pinned comments\n• Stream 2: Micro-sponsorship outreach email ready to send once averaging 5k+ views\n• Stream 3: Digital template or retainer offer linked in bio.`;
+      }
+
+      async function runStudioAgents(agentKeys) {
+        const handle = document.getElementById('studioHandle').value.trim() || '@creator';
+        const platform = document.getElementById('studioPlatform').value;
+        const topic = document.getElementById('studioTopic').value.trim() || 'Organic growth tips';
+        const outEl = document.getElementById('studioOutput');
+        outEl.textContent = 'Generating organic growth pack...';
+
+        try {
+          if (apiKey) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const prompt = `Create a structured organic social media growth pack (${agentKeys.join(', ')}) for ${handle} on ${platform} about "${topic}". Focus strictly on organic retention, discovery, and monetization.`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            if (!res.ok) throw new Error('API error');
+            const data = await res.json();
+            lastStudioOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          } else {
+            await new Promise(r => setTimeout(r, 250));
+            lastStudioOutput = agentKeys.map(k => buildDemoPack(k, handle, platform, topic)).join('\n\n' + '='.repeat(40) + '\n\n');
+          }
+          outEl.textContent = lastStudioOutput;
+        } catch (e) {
+          lastStudioOutput = agentKeys.map(k => buildDemoPack(k, handle, platform, topic)).join('\n\n' + '='.repeat(40) + '\n\n');
+          outEl.textContent = lastStudioOutput;
+          showToast('Used Smart Demo fallback.');
+        }
+      }
+
+      function updateAdminRevenue() {
+        const c = Number(document.getElementById('calcClients').value);
+        const f = Number(document.getElementById('calcFee').value);
+        const v = Number(document.getElementById('calcViews').value);
+        document.getElementById('calcClientsVal').textContent = c;
+        document.getElementById('calcFeeVal').textContent = formatINR(f);
+        document.getElementById('calcViewsVal').textContent = v.toLocaleString('en-IN');
+
+        const clientRev = c * f;
+        const ownRev = Math.round((v / 1000) * 45);
+        document.getElementById('revClient').textContent = formatINR(clientRev);
+        document.getElementById('revOwn').textContent = formatINR(ownRev);
+        document.getElementById('revTotal').textContent = formatINR(clientRev + ownRev);
+
+        const labels = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+        const cSeries = labels.map(() => clientRev);
+        const oSeries = labels.map((_, i) => Math.round(ownRev * Math.pow(1.15, i)));
+
+        const ctx = document.getElementById('adminRevChart').getContext('2d');
+        if (revChart) {
+          revChart.data.datasets[0].data = cSeries;
+          revChart.data.datasets[1].data = oSeries;
+          revChart.update();
+        } else {
+          revChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Client Orders (₹)', data: cSeries, backgroundColor: 'rgba(99,102,241,0.85)', borderRadius: 6 },
+                { label: 'Own Channel (₹)', data: oSeries, backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { display: false } },
+                y: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+              },
+              plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }
+            }
+          });
+        }
+      }
+
+      // ==================== USER / CUSTOMER PORTAL ====================
+      function renderUserPortalHeader() {
+        document.getElementById('userBrandName').textContent = db.payment.merchantName || 'CreatorFlow Studio';
+        document.getElementById('userWelcomeSub').textContent = `${session.name} · ${session.handle}`;
+        const myCount = db.orders.filter(o => o.userEmail === session.email).length;
+        document.getElementById('userOrderCount').textContent = myCount;
+      }
+
+      function switchUserView(view) {
+        document.querySelectorAll('.user-view').forEach(el => el.classList.add('hidden'));
+        document.getElementById('user-view-' + view).classList.remove('hidden');
+        document.querySelectorAll('.user-nav-tab').forEach(btn => {
+          const active = btn.dataset.userNav === view;
+          btn.className = 'user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition ' +
+            (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
+        });
+        if (view === 'store') renderUserPlans();
+        if (view === 'myorders') renderUserOrders();
+      }
+
+      function renderUserPlans() {
+        const grid = document.getElementById('userPlansGrid');
+        grid.innerHTML = '';
+        db.plans.forEach(plan => {
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">${escapeHtml(plan.badge || 'Plan')}</span>
+              <h3 class="mt-2 text-base font-bold text-white">${escapeHtml(plan.name)}</h3>
+              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)}</p>
+              <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
+            </div>
+            <button type="button" data-buy-plan="${plan.id}" class="mt-5 w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition">Select &amp; Pay</button>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function openUserCheckout(planId) {
+        const plan = db.plans.find(p => p.id === planId);
+        if (!plan) return;
+        selectedCheckoutPlanId = plan.id;
+        document.getElementById('userCheckoutBox').classList.remove('hidden');
+        document.getElementById('checkoutPlanTitle').textContent = plan.name;
+        document.getElementById('checkoutPlanPrice').textContent = formatINR(plan.price);
+        document.getElementById('checkoutVpaDisplay').textContent = `UPI: ${db.payment.upiId || 'yourname@upi'}`;
+        document.getElementById('orderHandle').value = session.handle || '';
+        document.getElementById('orderGoal').value = '';
+        document.getElementById('orderUtr').value = '';
+        document.getElementById('checkoutSupportNote').textContent = db.payment.supportContact
+          ? `Need help? Contact ${db.payment.supportContact}`
+          : '';
+
+        const rzpBtn = document.getElementById('userRazorpayBtn');
+        if (db.payment.razorpayUrl && /^https:\/\//i.test(db.payment.razorpayUrl)) {
+          rzpBtn.classList.remove('hidden');
+        } else {
+          rzpBtn.classList.add('hidden');
+        }
+
+        renderQR('userCheckoutQr', buildUpiUri(plan.price, plan.name), 176);
+        document.getElementById('userCheckoutBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function renderUserOrders() {
+        const list = document.getElementById('userOrdersList');
+        const myOrders = db.orders.filter(o => o.userEmail === session.email);
+        document.getElementById('userOrderCount').textContent = myOrders.length;
+
+        if (myOrders.length === 0) {
+          list.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">You have not purchased a plan yet. Go to "Buy Growth Plans" to get started.</div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        myOrders.forEach(ord => {
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-2xl p-5 space-y-3';
+          const statusCls = ord.status === 'Delivered'
+            ? 'bg-emerald-500/15 text-emerald-300'
+            : ord.status === 'Approved'
+              ? 'bg-sky-500/15 text-sky-300'
+              : 'bg-amber-500/15 text-amber-300';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">${escapeHtml(ord.planName)} · ${formatINR(ord.amount)}</h3>
+                <p class="text-xs text-slate-400">${escapeHtml(ord.handle)} (${escapeHtml(ord.platform)}) · UTR: ${escapeHtml(ord.utr)}</p>
+              </div>
+              <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${statusCls}">${escapeHtml(ord.status)}</span>
+            </div>
+            <p class="text-xs text-slate-300"><strong>Focus:</strong> ${escapeHtml(ord.goal)}</p>
+            ${ord.deliverable
+              ? `<div class="rounded-xl border border-emerald-500/25 bg-slate-950/80 p-4">
+                   <div class="mb-2 flex items-center justify-between">
+                     <span class="text-xs font-bold text-emerald-400">Your Delivered AI Growth Pack</span>
+                     <button type="button" data-copy-deliv="${ord.id}" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-700">Copy Pack</button>
+                   </div>
+                   <pre class="max-h-60 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-slate-200">${escapeHtml(ord.deliverable)}</pre>
+                 </div>`
+              : `<div class="rounded-xl bg-slate-900/70 p-3 text-xs text-slate-400">Waiting for Admin to verify your payment and attach your custom AI growth pack.</div>`}
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setAuthTab(btn.dataset.authTab));
+      });
+
+      document.getElementById('userSignUpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        if (db.users.some(u => u.email === email)) {
+          return showAuthError('An account with this email already exists. Please sign in.');
+        }
+        let handle = document.getElementById('regHandle').value.trim();
+        if (!handle.startsWith('@')) handle = '@' + handle;
+        const passHash = await sha256Hex(document.getElementById('regPassword').value);
+        const user = {
+          id: 'u_' + Date.now(),
+          name: document.getElementById('regName').value.trim(),
+          email,
+          handle,
+          niche: document.getElementById('regNiche').value.trim(),
+          passHash
+        };
+        db.users.push(user);
+        await saveDB();
+        setSession({ role: 'user', email: user.email, name: user.name, handle: user.handle });
+        renderAppForSession();
+        showToast('Account created! Welcome, ' + user.name);
+      });
+
+      document.getElementById('userSignInForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const passHash = await sha256Hex(document.getElementById('loginPassword').value);
+        const user = db.users.find(u => u.email === email && u.passHash === passHash);
+        if (!user) return showAuthError('Invalid email or password. Create an account if you are new.');
+        setSession({ role: 'user', email: user.email, name: user.name, handle: user.handle });
+        renderAppForSession();
+        showToast('Signed in as ' + user.name);
+      });
+
+      document.getElementById('adminSignInForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uid = document.getElementById('adminUser').value.trim();
+        const pass = document.getElementById('adminPass').value;
+        const passHash = await sha256Hex(pass);
+        if (uid === ADMIN_ID && passHash === ADMIN_PASS_HASH) {
+          setSession({ role: 'admin', name: 'Admin' });
+          renderAppForSession();
+          showToast('Welcome back, Admin!');
+        } else {
+          showAuthError('Invalid Admin User ID or Password.');
+        }
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        setSession(null);
+        renderAppForSession();
+        showToast('Logged out of Admin.');
+      });
+
+      document.getElementById('userLogoutBtn').addEventListener('click', () => {
+        setSession(null);
+        renderAppForSession();
+        showToast('Logged out.');
+      });
+
+      // Admin nav & actions
+      document.querySelectorAll('[data-admin-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchAdminView(btn.dataset.adminNav));
+      });
+
+      ['cfgUpiId', 'cfgMerchantName'].forEach(id => {
+        document.getElementById(id).addEventListener('input', refreshAdminQrPreview);
+      });
+
+      document.getElementById('adminSavePaymentBtn').addEventListener('click', async () => {
+        db.payment.upiId = document.getElementById('cfgUpiId').value.trim() || 'yourname@upi';
+        db.payment.merchantName = document.getElementById('cfgMerchantName').value.trim() || 'CreatorFlow Studio';
+        db.payment.razorpayUrl = document.getElementById('cfgRazorpayUrl').value.trim();
+        db.payment.supportContact = document.getElementById('cfgSupportContact').value.trim();
+        await saveDB();
+        refreshAdminQrPreview();
+        showToast('Payment VPA & settings published to all users!');
+      });
+
+      document.getElementById('adminSavePlansBtn').addEventListener('click', async () => {
+        document.querySelectorAll('[data-plan-field]').forEach(el => {
+          const idx = Number(el.dataset.planIdx);
+          const field = el.dataset.planField;
+          if (db.plans[idx]) {
+            db.plans[idx][field] = field === 'price' ? Math.max(1, Number(el.value || 1)) : el.value.trim();
+          }
+        });
+        await saveDB();
+        showToast('Storefront plans updated for all users!');
+      });
+
+      document.getElementById('adminOrdersBody').addEventListener('click', async (e) => {
+        const approveId = e.target.getAttribute('data-approve-order');
+        if (approveId) {
+          const ord = db.orders.find(o => o.id === approveId);
+          if (ord) {
+            ord.status = 'Approved';
+            await saveDB();
+            renderAdminOrders();
+            showToast('Order approved!');
+          }
+          return;
+        }
+        const fulfillId = e.target.getAttribute('data-fulfill-order');
+        if (fulfillId) {
+          const ord = db.orders.find(o => o.id === fulfillId);
+          if (ord) {
+            switchAdminView('studio');
+            document.getElementById('studioTargetOrder').value = ord.id;
+            document.getElementById('studioHandle').value = ord.handle;
+            document.getElementById('studioPlatform').value = ord.platform;
+            document.getElementById('studioTopic').value = ord.goal;
+            showToast('Loaded client order into AI Studio.');
+          }
+        }
+      });
+
+      document.getElementById('pullCloudBtn').addEventListener('click', async () => {
+        if (!gasUrl) return showToast('Connect your Google Sheet URL first via Google Sync.');
+        await pullFromGoogleSheet(false);
+        renderAdminOrders();
+      });
+
+      // Studio actions
+      document.querySelectorAll('.agent-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedAgent = card.dataset.agent;
+          document.querySelectorAll('.agent-card').forEach(c => c.classList.toggle('active', c.dataset.agent === selectedAgent));
+          document.getElementById('studioAgentTitle').textContent = card.querySelector('h3').textContent;
+        });
+      });
+
+      document.getElementById('adminAgentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runStudioAgents([selectedAgent]);
+      });
+      document.getElementById('studioRunAllBtn').addEventListener('click', () => {
+        runStudioAgents(['hooks', 'seo', 'calendar', 'monetize']);
+      });
+      document.getElementById('studioCopyBtn').addEventListener('click', () => copyText(lastStudioOutput));
+      document.getElementById('studioDeliverBtn').addEventListener('click', async () => {
+        const targetId = document.getElementById('studioTargetOrder').value;
+        if (targetId === 'own') return showToast('Select a client order in the dropdown to deliver.');
+        if (!lastStudioOutput) return showToast('Run an AI agent first to generate content.');
+        const ord = db.orders.find(o => o.id === targetId);
+        if (ord) {
+          ord.deliverable = lastStudioOutput;
+          ord.status = 'Delivered';
+          await saveDB();
+          showToast('Delivered AI growth pack to ' + ord.handle + '!');
+        }
+      });
+
+      // Revenue sliders
+      ['calcClients', 'calcFee', 'calcViews'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateAdminRevenue);
+      });
+
+      // User nav & checkout actions
+      document.querySelectorAll('[data-user-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchUserView(btn.dataset.userNav));
+      });
+
+      document.getElementById('userPlansGrid').addEventListener('click', (e) => {
+        const planId = e.target.getAttribute('data-buy-plan');
+        if (planId) openUserCheckout(planId);
+      });
+
+      document.getElementById('userCopyVpaBtn').addEventListener('click', () => {
+        copyText(db.payment.upiId || 'yourname@upi');
+      });
+
+      document.getElementById('userRazorpayBtn').addEventListener('click', () => {
+        if (db.payment.razorpayUrl) window.open(db.payment.razorpayUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('userOrderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const plan = db.plans.find(p => p.id === selectedCheckoutPlanId);
+        if (!plan) return;
+        const ord = {
+          id: 'ord_' + Date.now(),
+          userEmail: session.email,
+          handle: document.getElementById('orderHandle').value.trim(),
+          platform: document.getElementById('orderPlatform').value,
+          planName: plan.name,
+          amount: plan.price,
+          goal: document.getElementById('orderGoal').value.trim(),
+          utr: document.getElementById('orderUtr').value.trim(),
+          status: 'Pending',
+          deliverable: ''
+        };
+        db.orders.unshift(ord);
+        await saveDB();
+        renderUserPortalHeader();
+        document.getElementById('userCheckoutBox').classList.add('hidden');
+        switchUserView('myorders');
+        showToast('Order submitted! Admin will verify your UTR and deliver your pack.');
+      });
+
+      document.getElementById('userOrdersList').addEventListener('click', (e) => {
+        const id = e.target.getAttribute('data-copy-deliv');
+        if (id) {
+          const ord = db.orders.find(o => o.id === id);
+          if (ord && ord.deliverable) copyText(ord.deliverable);
+        }
+      });
+
+      // Modals
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+        document.getElementById('gasUrlInput').value = gasUrl;
+        document.getElementById('gasCodeBlock').textContent = GAS_TEMPLATE;
+        openModal('syncModal');
+      });
+
+      document.getElementById('copyGasCodeBtn').addEventListener('click', () => copyText(GAS_TEMPLATE));
+
+      document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
+        const val = document.getElementById('gasUrlInput').value.trim();
+        if (val && !/^https:\/\/script\.google\.com\//i.test(val)) {
+          return showToast('Please paste a valid https://script.google.com/... Web App URL.');
+        }
+        gasUrl = val;
+        saveLS(GAS_URL_STORE, gasUrl);
+        updateStatusDots();
+        if (gasUrl) {
+          await pushToGoogleSheet();
+          showToast('Connected & synced to your Google Sheet!');
+        } else {
+          showToast('Disconnected Google Sheet sync (using browser storage).');
+        }
+        closeModal('syncModal');
+      });
+
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'creatorflow-portal-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded!');
+      });
+
+      document.getElementById('importBackupInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.payment && Array.isArray(parsed.plans)) {
+              db = parsed;
+              await saveDB();
+              renderAdminOrders();
+              showToast('Backup restored!');
+              closeModal('syncModal');
+            } else {
+              showToast('Invalid backup file.');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('openApiModalBtn').addEventListener('click', () => {
+        document.getElementById('geminiKeyInput').value = apiKey;
+        openModal('apiModal');
+      });
+      document.getElementById('saveApiBtn').addEventListener('click', () => {
+        apiKey = document.getElementById('geminiKeyInput').value.trim();
+        saveLS(API_KEY_STORE, apiKey);
+        updateStatusDots();
+        closeModal('apiModal');
+        showToast(apiKey ? 'Gemini Live AI connected!' : 'Using Smart Demo.');
+      });
+      document.getElementById('clearApiBtn').addEventListener('click', () => {
+        apiKey = '';
+        saveLS(API_KEY_STORE, '');
+        updateStatusDots();
+        closeModal('apiModal');
+        showToast('Cleared API key.');
+      });
+
+      // Init
+      (async function init() {
+        updateStatusDots();
+        if (gasUrl) await pullFromGoogleSheet(true);
+        renderAppForSession();
+        if (window.lucide) window.lucide.createIcons();
+      })();
+    })();
+  </script>
+</body>
+</html>
