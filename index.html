@@ -209,6 +209,33 @@
           </div>
         </div>
 
+        <!-- Per-Transaction $10 Bonus Ledger (Tracker Only) -->
+        <div class="glass-card rounded-2xl p-4 border border-amber-500/20">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Per-Transaction Bonus Ledger ($10 USD → ₹ INR)</h3>
+                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">Accounting Tracker Only</span>
+              </div>
+              <p class="mt-0.5 text-[11px] text-slate-400">Tracks estimated partner/commission bonus per approved order. Static webpages cannot automatically credit or transfer funds into bank accounts.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5 text-xs">
+                <label for="bonusUsdInput" class="text-slate-400">$/Txn:</label>
+                <input id="bonusUsdInput" type="number" min="0" step="1" value="10" class="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white" />
+              </div>
+              <div class="flex items-center gap-1.5 text-xs">
+                <label for="bonusRateInput" class="text-slate-400">₹/USD:</label>
+                <input id="bonusRateInput" type="number" min="1" step="0.5" value="84.5" class="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white" />
+              </div>
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 text-right">
+                <div id="kpiBonusTotalInr" class="text-sm font-extrabold text-amber-300">₹0</div>
+                <div id="kpiBonusMeta" class="text-[10px] text-slate-400">0 approved txns · $0 USD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="glass-card rounded-2xl overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4">
             <div>
@@ -606,15 +633,51 @@
       const ADMIN_ID = 'admin';
       const ADMIN_PASS_HASH = 'fdf934f649e8ab07cee0a65fc969b7e83aac2828a1997f33452dd845ed6ac97c';
 
-      const GAS_TEMPLATE = `function doGet() {
+      const GAS_TEMPLATE = `function doGet(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   var data = sheet.getRange('A1').getValue() || '{}';
-  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
+  var cb = e && e.parameter && e.parameter.callback;
+  if (cb) {
+    return ContentService.createTextOutput(cb + '(' + data + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(data)
+    .setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  sheet.getRange('A1').setValue(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var existing = {};
+    try { existing = JSON.parse(sheet.getRange('A1').getValue() || '{}'); } catch (err) {}
+    var incoming = JSON.parse(e.postData.contents || '{}');
+    var merged = mergeData_(existing, incoming);
+    sheet.getRange('A1').setValue(JSON.stringify(merged));
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function mergeData_(oldDb, newDb) {
+  var out = Object.assign({}, oldDb, newDb);
+  var uMap = {};
+  (oldDb.users || []).concat(newDb.users || []).forEach(function(u) {
+    if (u && u.email) uMap[u.email.toLowerCase()] = u;
+  });
+  out.users = Object.keys(uMap).map(function(k) { return uMap[k]; });
+  var oMap = {};
+  var rank = { Pending: 1, Approved: 2, Delivered: 3 };
+  (oldDb.orders || []).concat(newDb.orders || []).forEach(function(o) {
+    if (!o || !o.id) return;
+    var prev = oMap[o.id];
+    if (!prev || (rank[o.status] || 0) >= (rank[prev.status] || 0)) {
+      oMap[o.id] = Object.assign({}, prev || {}, o, { deliverable: o.deliverable || (prev && prev.deliverable) || '' });
+    }
+  });
+  out.orders = Object.keys(oMap).map(function(k) { return oMap[k]; });
+  return out;
 }`;
 
       const defaultDB = {
@@ -674,6 +737,10 @@ function doPost(e) {
             desc: 'Complete Instagram + YouTube monthly organic strategy, daily scripts, and monetization funnel setup.'
           }
         ],
+        bonusConfig: {
+          usdPerTxn: 10,
+          usdToInrRate: 84.5
+        },
         users: [],
         orders: []
       };
@@ -813,9 +880,73 @@ function doPost(e) {
         }
       }
 
-      // ==================== GOOGLE SHEETS CLOUD SYNC ====================
+      // ==================== MERGE & GOOGLE SHEETS CLOUD SYNC ====================
+      function mergeDB(localDb, remoteDb) {
+        const merged = Object.assign({}, defaultDB, localDb || {}, remoteDb || {});
+        merged.payment = Object.assign({}, defaultDB.payment, (localDb && localDb.payment) || {}, (remoteDb && remoteDb.payment) || {});
+        merged.bonusConfig = Object.assign({}, defaultDB.bonusConfig, (localDb && localDb.bonusConfig) || {}, (remoteDb && remoteDb.bonusConfig) || {});
+        merged.plans = (remoteDb && Array.isArray(remoteDb.plans) && remoteDb.plans.length)
+          ? remoteDb.plans
+          : ((localDb && Array.isArray(localDb.plans) && localDb.plans.length) ? localDb.plans : defaultDB.plans);
+
+        // Union users by lowercase email so users never disappear
+        const userMap = new Map();
+        [...((localDb && localDb.users) || []), ...((remoteDb && remoteDb.users) || [])].forEach(u => {
+          if (u && u.email) userMap.set(u.email.toLowerCase(), u);
+        });
+        merged.users = Array.from(userMap.values());
+
+        // Union orders by id, keeping highest status & deliverable
+        const statusRank = { Pending: 1, Approved: 2, Delivered: 3 };
+        const orderMap = new Map();
+        [...((localDb && localDb.orders) || []), ...((remoteDb && remoteDb.orders) || [])].forEach(o => {
+          if (!o || !o.id) return;
+          const prev = orderMap.get(o.id);
+          if (!prev) {
+            orderMap.set(o.id, o);
+          } else {
+            const win = (statusRank[o.status] || 0) >= (statusRank[prev.status] || 0) ? o : prev;
+            orderMap.set(o.id, Object.assign({}, prev, win, {
+              deliverable: o.deliverable || prev.deliverable || ''
+            }));
+          }
+        });
+        merged.orders = Array.from(orderMap.values());
+        return ensureDailyAndMonthlyPlans(merged);
+      }
+
+      function fetchJsonp(url, timeoutMs = 8000) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__cfJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          const script = document.createElement('script');
+          let done = false;
+          const cleanup = () => {
+            done = true;
+            try { delete window[cbName]; } catch (e) {}
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+          const timer = setTimeout(() => {
+            if (!done) { cleanup(); reject(new Error('JSONP timeout — check Apps Script deployment')); }
+          }, timeoutMs);
+          window[cbName] = (data) => {
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          };
+          script.onerror = () => {
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('Blocked by browser shield/ad-blocker or Apps Script not public ("Who has access: Anyone")'));
+          };
+          const sep = url.includes('?') ? '&' : '?';
+          script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
+          document.head.appendChild(script);
+        });
+      }
+
       async function pullFromGoogleSheet(silent = false) {
         if (!gasUrl) return { ok: false, reason: 'No Google Apps Script URL configured.' };
+        let remote = null;
         try {
           const sep = gasUrl.includes('?') ? '&' : '?';
           const res = await fetch(gasUrl + sep + 't=' + Date.now(), {
@@ -824,24 +955,24 @@ function doPost(e) {
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const text = await res.text();
-          let remote = {};
+          remote = JSON.parse(text);
+        } catch (fetchErr) {
+          // Automatic JSONP fallback when fetch() hits Failed to fetch / CORS redirect blocks
           try {
-            remote = JSON.parse(text);
-          } catch (parseErr) {
-            throw new Error('Sheet returned HTML instead of JSON. Make sure Apps Script is deployed as "Web app" with "Who has access: Anyone".');
+            remote = await fetchJsonp(gasUrl);
+          } catch (jsonpErr) {
+            if (!silent) showToast('Sync blocked: disable ad-blocker shield for this site or redeploy Apps Script with JSONP code.');
+            return { ok: false, reason: jsonpErr.message };
           }
-          if (remote && remote.payment && Array.isArray(remote.plans)) {
-            db = ensureDailyAndMonthlyPlans(remote);
-            try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
-            if (!silent) showToast('Synced latest data from Google Sheet!');
-          } else if (!silent) {
-            showToast('Connected to empty Google Sheet—save once to initialize.');
-          }
-          return { ok: true };
-        } catch (e) {
-          if (!silent) showToast('Sheet read failed: ' + e.message);
-          return { ok: false, reason: e.message };
         }
+        if (remote && (remote.payment || Array.isArray(remote.users) || Array.isArray(remote.orders))) {
+          db = mergeDB(db, remote);
+          try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+          if (!silent) showToast('Synced & merged latest data from Google Sheet!');
+        } else if (!silent) {
+          showToast('Connected to empty Google Sheet—save once to initialize.');
+        }
+        return { ok: true };
       }
 
       async function pushToGoogleSheet(showStatus = false) {
@@ -952,6 +1083,10 @@ function doPost(e) {
         const approvedRev = db.orders.filter(o => o.status !== 'Pending').reduce((s, o) => s + Number(o.amount || 0), 0);
         document.getElementById('kpiRevenue').textContent = formatINR(approvedRev);
         document.getElementById('kpiLiveVpa').textContent = db.payment.upiId || 'Not set';
+        const bCfg = db.bonusConfig || { usdPerTxn: 10, usdToInrRate: 84.5 };
+        document.getElementById('bonusUsdInput').value = bCfg.usdPerTxn;
+        document.getElementById('bonusRateInput').value = bCfg.usdToInrRate;
+        updateBonusLedgerDisplay();
 
         const tbody = document.getElementById('adminOrdersBody');
         tbody.innerHTML = '';
@@ -1658,6 +1793,27 @@ function doPost(e) {
         updateStatusDots();
         closeModal('apiModal');
         showToast('Cleared API key.');
+      });
+
+      function updateBonusLedgerDisplay() {
+        const approvedCount = db.orders.filter(o => o.status !== 'Pending').length;
+        const usdPer = Math.max(0, Number(document.getElementById('bonusUsdInput').value || 0));
+        const rate = Math.max(1, Number(document.getElementById('bonusRateInput').value || 84.5));
+        const totalUsd = approvedCount * usdPer;
+        const totalInr = Math.round(totalUsd * rate);
+        document.getElementById('kpiBonusTotalInr').textContent = formatINR(totalInr);
+        document.getElementById('kpiBonusMeta').textContent = `${approvedCount} approved txn${approvedCount === 1 ? '' : 's'} · $${totalUsd} USD (@ ₹${rate})`;
+      }
+
+      ['bonusUsdInput', 'bonusRateInput'].forEach(id => {
+        document.getElementById(id).addEventListener('change', async () => {
+          db.bonusConfig = {
+            usdPerTxn: Math.max(0, Number(document.getElementById('bonusUsdInput').value || 0)),
+            usdToInrRate: Math.max(1, Number(document.getElementById('bonusRateInput').value || 84.5))
+          };
+          updateBonusLedgerDisplay();
+          await saveDB();
+        });
       });
 
       // Init
