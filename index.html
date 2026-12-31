@@ -3,885 +3,889 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReelPulse Global — Short Video News Reels</title>
+  <title>Time-Warp Arcade (1990–2026) — Free Multi-Era Browser Games</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-    html, body {
+    body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d16 55%, #020617 100%);
+      background: radial-gradient(circle at 20% 0%, #312e81 0%, #090d16 55%, #020617 100%);
       color: #f8fafc;
-      height: 100%;
-      overflow: hidden;
     }
-    .reels-scroller {
-      scroll-snap-type: y mandatory;
-      overflow-y: scroll;
-      scrollbar-width: none;
-    }
-    .reels-scroller::-webkit-scrollbar {
-      display: none;
-    }
-    .reel-slide {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    @keyframes heartPop {
-      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
-      35% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
-      100% { transform: translate(-50%, -50%) scale(1.5) translateY(-24px); opacity: 0; }
-    }
-    .heart-burst {
-      animation: heartPop 0.75s ease-out forwards;
-    }
-    .glass-pill {
-      background: rgba(15, 23, 42, 0.58);
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .era-card {
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .era-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(168, 85, 247, 0.55);
+    }
+    .era-card.active {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.16);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.22);
+    }
+    canvas {
+      touch-action: none;
     }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden select-none">
+<body class="min-h-screen antialiased selection:bg-fuchsia-500 selection:text-white">
 
-  <!-- Desktop Left Brand Rail + Centered Reels Stage + Right Nav Controls -->
-  <div class="relative flex h-full w-full items-center justify-center">
-
-    <!-- Desktop Left Sidebar -->
-    <aside class="hidden lg:flex lg:w-72 xl:w-80 h-full flex-col justify-between border-r border-white/10 bg-slate-950/60 p-6 backdrop-blur-xl">
-      <div class="space-y-6">
-        <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 shadow-lg shadow-rose-500/30">
-            <i data-lucide="clapperboard" class="h-5 w-5 text-white"></i>
-          </div>
-          <div>
-            <h1 class="text-lg font-black tracking-tight text-white">ReelPulse</h1>
-            <p class="text-[11px] font-medium text-slate-400">60-Second World News Reels</p>
-          </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-cyan-400 shadow-lg shadow-fuchsia-500/30">
+          <i data-lucide="gamepad-2" class="h-5 w-5 text-white"></i>
         </div>
-
-        <div class="space-y-1.5">
-          <p class="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Feed Channels</p>
-          <button type="button" data-cat="all" class="cat-btn flex w-full items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-left text-xs font-bold text-white transition">
-            <i data-lucide="flame" class="h-4 w-4 text-rose-400"></i> For You (All Reels)
-          </button>
-          <button type="button" data-cat="knowledge" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
-            <i data-lucide="atom" class="h-4 w-4 text-sky-400"></i> Knowledge &amp; Science
-          </button>
-          <button type="button" data-cat="entertainment" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
-            <i data-lucide="sparkles" class="h-4 w-4 text-violet-400"></i> Entertainment &amp; Pop
-          </button>
-          <button type="button" data-cat="funny" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
-            <i data-lucide="laugh" class="h-4 w-4 text-amber-400"></i> Funny World News
-          </button>
-        </div>
-
-        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">Daily AI Feed</span>
-            <span id="sidebarAiBadge" class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">Curated</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="truncate text-base font-black tracking-tight text-white sm:text-lg">TIME-WARP ARCADE</h1>
+            <span class="hidden rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 text-[10px] font-extrabold text-cyan-300 sm:inline-block">1990 → 2026</span>
           </div>
-          <p class="text-[11px] leading-relaxed text-slate-400">Connect your secure backend proxy or your own Gemini key to auto-generate fresh daily video reels.</p>
-          <button type="button" id="sidebarSettingsBtn" class="w-full rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 py-2 text-xs font-bold text-white shadow hover:opacity-95 transition">
-            AI Feed Settings
-          </button>
+          <p class="hidden text-[11px] text-slate-400 sm:block">6 Free Playable Games Across 4 Decades — Zero Downloads</p>
         </div>
       </div>
 
-      <div class="space-y-2 text-[11px] text-slate-400">
-        <div class="flex items-center gap-2"><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">↑</kbd><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">↓</kbd> Swipe reels</div>
-        <div class="flex items-center gap-2"><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">Space</kbd> Pause / Play · Double-tap to Like</div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="timeWarpBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-amber-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg shadow-fuchsia-600/25 hover:opacity-95 transition">
+          <i data-lucide="zap" class="h-3.5 w-3.5"></i>
+          <span id="timeWarpLabel">Time-Warp Mode</span>
+        </button>
+        <button type="button" id="soundToggleBtn" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400 transition" aria-label="Toggle Sound">
+          <i data-lucide="volume-2" id="soundIcon" class="h-4 w-4"></i>
+        </button>
       </div>
-    </aside>
+    </div>
+  </header>
 
-    <!-- Center Vertical Reels Stage -->
-    <main class="relative flex h-full flex-1 items-center justify-center sm:py-4">
-      <!-- Phone Frame Container -->
-      <div class="relative h-full w-full sm:h-[calc(100vh-2rem)] sm:max-h-[860px] sm:w-[410px] sm:rounded-[30px] sm:border sm:border-white/15 sm:shadow-2xl sm:shadow-black/80 overflow-hidden bg-black">
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 
-        <!-- Top Overlay Bar (Mobile Categories + Voiceover + Settings) -->
-        <div class="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/80 via-black/35 to-transparent px-3.5 pt-3 pb-6">
-          <div class="pointer-events-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 overflow-x-auto lg:hidden">
-              <button type="button" data-cat="all" class="cat-btn-mob shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-slate-950">For You</button>
-              <button type="button" data-cat="knowledge" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Science</button>
-              <button type="button" data-cat="entertainment" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Culture</button>
-              <button type="button" data-cat="funny" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Funny</button>
+      <!-- Left: Era Game Selector -->
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pick Your Era (6 Free Games)</h2>
+          <span id="totalStarsLabel" class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">Best Total: 0</span>
+        </div>
+
+        <div id="gameList" class="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
+          <button type="button" data-game="snake" class="era-card active glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">1990s</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-snake">Best: 0</span>
             </div>
-            <div class="hidden lg:flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-              <span class="text-xs font-extrabold tracking-wide text-white drop-shadow">REELS LIVE</span>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Neon Snake</h3>
+            <p class="text-[11px] text-slate-400">Classic 90s pixel chase with golden turbo apples.</p>
+          </button>
+
+          <button type="button" data-game="breakout" class="era-card glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">1990s</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-breakout">Best: 0</span>
+            </div>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Brick Smasher</h3>
+            <p class="text-[11px] text-slate-400">Arcade paddle &amp; multi-color brick destruction.</p>
+          </button>
+
+          <button type="button" data-game="shooter" class="era-card glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-extrabold text-sky-300">2000s</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-shooter">Best: 0</span>
+            </div>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Galaxy Blaster</h3>
+            <p class="text-[11px] text-slate-400">Blast alien waves with neon twin lasers.</p>
+          </button>
+
+          <button type="button" data-game="flappy" class="era-card glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">2010s</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-flappy">Best: 0</span>
+            </div>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Cyber Flap</h3>
+            <p class="text-[11px] text-slate-400">One-tap neon drone flight through laser gates.</p>
+          </button>
+
+          <button type="button" data-game="merge2048" class="era-card glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-extrabold text-violet-300">2020s</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-merge2048">Best: 0</span>
+            </div>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Neon 2048</h3>
+            <p class="text-[11px] text-slate-400">Slide &amp; fuse glowing power tiles to 2048.</p>
+          </button>
+
+          <button type="button" data-game="orbit" class="era-card glass-card rounded-2xl p-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="rounded-md bg-fuchsia-500/20 px-2 py-0.5 text-[10px] font-extrabold text-fuchsia-300">2026 NEW</span>
+              <span class="text-[11px] font-bold text-slate-400" id="best-orbit">Best: 0</span>
+            </div>
+            <h3 class="mt-1.5 text-sm font-extrabold text-white">Hyper-Dodge Orbit</h3>
+            <p class="text-[11px] text-slate-400">Original 1-tap orbit-flip reflex challenge!</p>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right: Playable Arcade Cabinet -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5">
+          <!-- HUD -->
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="activeGameTitle" class="text-base font-black text-white sm:text-lg">Neon Snake</h2>
+                <span id="activeEraBadge" class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-300">1990s</span>
+                <span id="warpCountdown" class="hidden rounded-full bg-fuchsia-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">WARP IN 18s</span>
+              </div>
+              <p id="activeGameHint" class="text-xs text-slate-400">Use Arrow keys / WASD or D-Pad below to eat glowing apples.</p>
             </div>
 
+            <div class="flex items-center gap-2">
+              <div class="rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-center">
+                <span class="block text-[9px] font-bold uppercase text-slate-400">Score</span>
+                <span id="hudScore" class="text-sm font-black text-cyan-300">0</span>
+              </div>
+              <button type="button" id="pauseBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 hover:border-amber-400 transition">Pause</button>
+              <button type="button" id="restartBtn" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition">Restart</button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div id="stageWrap" class="relative w-full h-[380px] sm:h-[440px] overflow-hidden rounded-2xl border border-white/15 bg-slate-950">
+            <canvas id="gameCanvas" class="h-full w-full block"></canvas>
+
+            <!-- Game Over / Start Overlay -->
+            <div id="gameOverlay" class="absolute inset-0 hidden flex-col items-center justify-center bg-slate-950/80 p-6 text-center backdrop-blur-sm">
+              <span id="overlayTag" class="rounded-full bg-rose-500/20 px-3 py-1 text-xs font-extrabold text-rose-300">GAME OVER</span>
+              <h3 id="overlayTitle" class="mt-2 text-2xl font-black text-white sm:text-3xl">Great Run!</h3>
+              <p id="overlayScore" class="mt-1 text-sm font-semibold text-cyan-300">Final Score: 0</p>
+              <button type="button" id="overlayPlayBtn" class="mt-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg hover:opacity-95 transition">Play Again</button>
+            </div>
+          </div>
+
+          <!-- On-Screen Touch / Click Controls -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-1.5">
-              <button type="button" id="voiceToggleBtn" class="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/20 transition" title="Toggle Voiceover Narration">
-                <i data-lucide="volume-x" id="voiceIcon" class="h-4 w-4"></i>
+              <button type="button" data-dir="left" class="ctrl-btn flex h-11 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-white active:bg-indigo-600">
+                <i data-lucide="arrow-left" class="h-5 w-5"></i>
               </button>
-              <button type="button" id="topSettingsBtn" class="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/20 transition lg:hidden" title="AI Settings">
-                <i data-lucide="settings" class="h-4 w-4"></i>
+              <div class="flex flex-col gap-1.5">
+                <button type="button" data-dir="up" class="ctrl-btn flex h-10 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-white active:bg-indigo-600">
+                  <i data-lucide="arrow-up" class="h-5 w-5"></i>
+                </button>
+                <button type="button" data-dir="down" class="ctrl-btn flex h-10 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-white active:bg-indigo-600">
+                  <i data-lucide="arrow-down" class="h-5 w-5"></i>
+                </button>
+              </div>
+              <button type="button" data-dir="right" class="ctrl-btn flex h-11 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-white active:bg-indigo-600">
+                <i data-lucide="arrow-right" class="h-5 w-5"></i>
               </button>
             </div>
+
+            <button type="button" id="actionTapBtn" class="flex-1 sm:flex-none rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-6 py-3.5 text-sm font-black text-white shadow-lg active:scale-95 transition">
+              TAP / SPACE ACTION
+            </button>
           </div>
         </div>
-
-        <!-- Scroll-Snap Reels Container -->
-        <div id="reelsScroller" class="reels-scroller h-full w-full"></div>
-      </div>
-
-      <!-- Desktop Up/Down Floating Buttons -->
-      <div class="ml-5 hidden flex-col gap-3 sm:flex">
-        <button type="button" id="prevReelBtn" class="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 transition" aria-label="Previous reel">
-          <i data-lucide="chevron-up" class="h-5 w-5"></i>
-        </button>
-        <button type="button" id="nextReelBtn" class="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 transition" aria-label="Next reel">
-          <i data-lucide="chevron-down" class="h-5 w-5"></i>
-        </button>
-      </div>
-    </main>
-  </div>
-
-  <!-- COMMENTS BOTTOM SHEET MODAL -->
-  <div id="commentsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
-    <div class="flex max-h-[75vh] w-full max-w-md flex-col rounded-t-3xl border border-white/15 bg-slate-950 p-5 shadow-2xl sm:rounded-3xl">
-      <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-bold text-white">Comments</h3>
-        <button type="button" data-close-modal="commentsModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-      <div id="commentsList" class="flex-1 space-y-3 overflow-y-auto pr-1 text-xs"></div>
-      <form id="commentForm" class="mt-3 flex gap-2 border-t border-slate-800 pt-3">
-        <input id="commentInput" type="text" required placeholder="Add a comment..." class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none" />
-        <button type="submit" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 transition">Post</button>
-      </form>
+      </section>
     </div>
-  </div>
-
-  <!-- FULL STORY MODAL -->
-  <div id="storyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-3xl border border-white/15 bg-slate-950 p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
-      <div class="mb-3 flex items-center justify-between">
-        <span id="storyModalCat" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300"></span>
-        <button type="button" data-close-modal="storyModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-      <h2 id="storyModalTitle" class="text-lg font-extrabold text-white"></h2>
-      <p id="storyModalBody" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300"></p>
-      <div class="mt-4 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3.5 text-xs text-amber-200">
-        <strong>Quick Takeaway:</strong> <span id="storyModalTakeaway"></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- AI FEED SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-3xl border border-white/15 bg-slate-950 p-6 shadow-2xl">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-white">Daily AI Reels Auto-Update</h3>
-          <p class="text-xs text-slate-400">Connect a secure backend proxy or paste your own Gemini key locally.</p>
-        </div>
-        <button type="button" data-close-modal="settingsModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-      <div class="space-y-3.5 text-xs">
-        <div>
-          <label for="backendUrlInput" class="mb-1 block font-semibold text-slate-200">Backend Proxy URL (Recommended for Gumroad)</label>
-          <input id="backendUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none" />
-        </div>
-        <div>
-          <label for="geminiKeyInput" class="mb-1 block font-semibold text-slate-200">Or Your Own Gemini API Key (Browser-Only)</label>
-          <input id="geminiKeyInput" type="password" placeholder="Stored only in your browser" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button type="button" id="resetFeedBtn" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Reset Curated Reels</button>
-          <div class="flex gap-2">
-            <button type="button" data-close-modal="settingsModal" class="rounded-xl border border-slate-700 px-3 py-2 font-semibold text-slate-300">Cancel</button>
-            <button type="button" id="saveSettingsBtn" class="rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-4 py-2 font-bold text-white">Save &amp; Generate</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-full border border-white/15 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-white shadow-2xl"></div>
+  </main>
 
   <script>
     (function () {
-      const LIKES_KEY = 'reelpulse_likes_v1';
-      const SAVED_KEY = 'reelpulse_saved_v1';
-      const COMMENTS_KEY = 'reelpulse_comments_v1';
-      const SETTINGS_KEY = 'reelpulse_settings_v1';
-      const FEED_CACHE_KEY = 'reelpulse_feed_v1';
-      const TODAY = new Date().toISOString().slice(0, 10);
+      const BEST_KEY = 'timewarp_arcade_bests_v1';
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
 
-      const DEFAULT_REELS = [
-        {
-          id: 'r1',
-          category: 'knowledge',
-          handle: '@deepsea.pulse',
-          region: 'Global Ocean',
-          theme: 'ocean',
-          accent: '#38bdf8',
-          title: 'Octopuses Have 3 Hearts — And 2 Stop When They Swim!',
-          likes: 14200,
-          scenes: [
-            'BREAKING SCIENCE: Why octopuses literally prefer walking over swimming.',
-            'They have TWO hearts pumping blood to their gills and ONE main heart for the body.',
-            'When they swim fast, that main heart pauses — making them tired immediately!',
-            'Plus, their blood is bright BLUE because it uses copper instead of iron.'
-          ],
-          body: 'Marine biologists have found that octopuses route oxygen across freezing ocean depths using copper-based blue blood (hemocyanin). Two branchial hearts feed the gills, while a systemic heart supplies the body—pausing during high-speed swimming.',
-          takeaway: 'Nature engineered blue copper blood to survive cold, low-oxygen ocean floors.'
-        },
-        {
-          id: 'r2',
-          category: 'funny',
-          handle: '@quirky.world',
-          region: 'United Kingdom',
-          theme: 'confetti',
-          accent: '#fbbf24',
-          title: 'Library Book Returned 62 Years Late With a Handwritten Apology',
-          likes: 28900,
-          scenes: [
-            'FUNNY WORLD NEWS: A library drop box just delivered a 1960s surprise.',
-            'A gardening book checked out 62 years ago came back in spotless condition!',
-            'Inside was a postcard: "Sorry I packed this for college and found it with my grandkids."',
-            'Instead of a massive late fee, librarians put it on display as a legend.'
-          ],
-          body: 'Staff opening the overnight drop box discovered a pristine 1960s gardening guide slipped inside alongside a handwritten postcard. Rather than charging decades of overdue fines, the library waived the fee and celebrated the honest return.',
-          takeaway: 'It is never too late to return what you borrowed—especially with a great note.'
-        },
-        {
-          id: 'r3',
-          category: 'entertainment',
-          handle: '@tokyo.vibes',
-          region: 'Japan · Culture',
-          theme: 'neon',
-          accent: '#e879f9',
-          title: 'Silent Disco Street Tours Are Taking Over Late-Night City Walks',
-          likes: 19400,
-          scenes: [
-            'CULTURE TREND: Tourists are dancing through quiet streets in total silence!',
-            'Everyone wears synced glowing wireless headphones playing retro pop & movie hits.',
-            'Zero noise complaints for locals, maximum festival energy for travelers.',
-            'Solo travelers say it is the fastest way to make instant friends abroad.'
-          ],
-          body: 'Guided headphone walking tours let small groups listen to synced playlists spanning city pop, movie soundtracks, and local trivia without disturbing nearby neighborhoods.',
-          takeaway: 'Quiet urban etiquette + shared music turns ordinary sightseeing into a party.'
-        },
-        {
-          id: 'r4',
-          category: 'knowledge',
-          handle: '@orbit.daily',
-          region: 'Space · GPS',
-          theme: 'space',
-          accent: '#818cf8',
-          title: 'Your Phone’s GPS Uses Einstein’s Relativity Every Single Day',
-          likes: 31500,
-          scenes: [
-            'MIND-BLOWING FACT: Without Einstein, Google Maps would drift by 10 km a day!',
-            'GPS satellites carry atomic clocks orbiting 20,000 km above Earth.',
-            'Because gravity is weaker up there, time ticks slightly faster for those satellites.',
-            'Engineers program relativistic math into orbit so your cab arrives at the right gate.'
-          ],
-          body: 'Navigation satellites carry atomic clocks whose time drifts by microseconds daily due to Einstein’s general and special relativity. Without continuous relativistic corrections, location errors would accumulate rapidly.',
-          takeaway: 'Every map route you check is a live physics experiment in your pocket.'
-        },
-        {
-          id: 'r5',
-          category: 'funny',
-          handle: '@outback.laughs',
-          region: 'Australia',
-          theme: 'radar',
-          accent: '#34d399',
-          title: 'Cockatoo Caught on CCTV Outsmarting Neighborhood Trash Locks',
-          likes: 22100,
-          scenes: [
-            'WILDLIFE COMEDY: Neighborhood security cameras caught a feathered locksmith!',
-            'A clever cockatoo watched humans for 3 weeks to learn how to flip the latch.',
-            'Neighbors added weighted clips — and the birds started testing new angles by dawn.',
-            'Scientists confirm cockatoos actually teach bin-opening tricks to their friends!'
-          ],
-          body: 'Wildlife researchers confirm that sulphur-crested cockatoos are social problem-solvers capable of learning mechanical sequences by observation and passing them across local flocks.',
-          takeaway: 'Never underestimate a bird that treats backyard latches like escape rooms.'
-        }
-      ];
+      const GAME_META = {
+        snake: { title: 'Neon Snake', era: '1990s', hint: 'Arrow keys / WASD or D-Pad to eat apples and grow!' },
+        breakout: { title: 'Brick Smasher', era: '1990s', hint: 'Move mouse/touch or Left/Right keys to smash all neon bricks!' },
+        shooter: { title: 'Galaxy Blaster', era: '2000s', hint: 'Move Left/Right & auto-blast incoming alien ships!' },
+        flappy: { title: 'Cyber Flap', era: '2010s', hint: 'Tap canvas, Spacebar, or Action button to fly through laser gates!' },
+        merge2048: { title: 'Neon 2048', era: '2020s', hint: 'Arrow keys / WASD or D-Pad to slide and merge matching tiles!' },
+        orbit: { title: 'Hyper-Dodge Orbit', era: '2026 NEW', hint: 'Tap / Space to flip between inner & outer orbit—dodge red meteors, grab gold stars!' }
+      };
+      const GAME_ORDER = ['snake', 'breakout', 'shooter', 'flappy', 'merge2048', 'orbit'];
 
-      let reels = loadJSON(FEED_CACHE_KEY, DEFAULT_REELS);
-      let likesMap = loadJSON(LIKES_KEY, {});
-      let savedMap = loadJSON(SAVED_KEY, {});
-      let commentsMap = loadJSON(COMMENTS_KEY, {
-        r1: [{ user: '@maya_sci', text: 'Blue copper blood is wild!!' }],
-        r2: [{ user: '@rohan.k', text: '62 years late and still spotless is respect 😂' }]
-      });
-      let settings = loadJSON(SETTINGS_KEY, { backendUrl: '', apiKey: '' });
-
-      let activeCat = 'all';
-      let currentReelIdx = 0;
+      let bests = loadBests();
+      let currentGame = 'snake';
+      let score = 0;
       let isPaused = false;
-      let voiceEnabled = false;
-      let activeCommentReelId = null;
-      let animFrameId = null;
-      let slideStartTime = performance.now();
-      let lastSpokenKey = '';
+      let isGameOver = false;
+      let soundOn = true;
+      let audioCtx = null;
+      let rafId = null;
+      let lastTime = 0;
+      let timeWarpActive = false;
+      let warpTimer = 18;
+      let keys = {};
 
-      function loadJSON(k, fb) {
+      // Per-game state container
+      let g = {};
+
+      function loadBests() {
         try {
-          const r = localStorage.getItem(k);
-          return r ? JSON.parse(r) : fb;
-        } catch (e) { return fb; }
+          const r = localStorage.getItem(BEST_KEY);
+          return r ? JSON.parse(r) : {};
+        } catch (e) { return {}; }
       }
-      function saveJSON(k, v) {
-        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      function saveBest(gameId, val) {
+        if (val > (bests[gameId] || 0)) {
+          bests[gameId] = val;
+          try { localStorage.setItem(BEST_KEY, JSON.stringify(bests)); } catch (e) {}
+        }
+        renderBests();
       }
-
-      function escapeHtml(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
-
-      function formatCount(n) {
-        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-        return String(n);
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      function renderBests() {
+        let total = 0;
+        GAME_ORDER.forEach(id => {
+          const v = bests[id] || 0;
+          total += v;
+          const el = document.getElementById('best-' + id);
+          if (el) el.textContent = 'Best: ' + v;
+        });
+        document.getElementById('totalStarsLabel').textContent = 'Best Total: ' + total;
       }
 
-      function getFilteredReels() {
-        return reels.filter(r => activeCat === 'all' || r.category === activeCat);
+      // Web Audio Synth (starts on first user gesture)
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
       }
 
-      function speakLine(text, key) {
-        if (!voiceEnabled || !('speechSynthesis' in window) || lastSpokenKey === key) return;
-        lastSpokenKey = key;
+      function playTone(freq, dur, type = 'square', vol = 0.08) {
+        const ac = ensureAudio();
+        if (!ac) return;
         try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.rate = 1.04;
-          window.speechSynthesis.speak(u);
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(vol, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + dur);
         } catch (e) {}
       }
 
-      function stopSpeech() {
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-        lastSpokenKey = '';
+      function setScore(val) {
+        score = val;
+        document.getElementById('hudScore').textContent = score;
+        saveBest(currentGame, score);
       }
 
-      // 60fps Generative Motion-Graphics Background Renderer
-      function drawThemeFrame(canvas, theme, t) {
-        const ctx = canvas.getContext('2d');
+      function triggerGameOver(msg) {
+        isGameOver = true;
+        playTone(160, 0.25, 'sawtooth', 0.12);
+        document.getElementById('overlayTag').textContent = 'GAME OVER';
+        document.getElementById('overlayTitle').textContent = msg || 'Nice Run!';
+        document.getElementById('overlayScore').textContent = 'Score: ' + score + ' · Best: ' + (bests[currentGame] || score);
+        const ov = document.getElementById('gameOverlay');
+        ov.classList.remove('hidden');
+        ov.classList.add('flex');
+      }
+
+      function hideOverlay() {
+        const ov = document.getElementById('gameOverlay');
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      }
+
+      function resizeCanvas(skipDraw = false) {
+        const rect = stageWrap.getBoundingClientRect();
+        canvas.width = Math.max(300, Math.floor(rect.width));
+        canvas.height = Math.max(320, Math.floor(rect.height));
+        if (!skipDraw && state[currentGame]) drawCurrentGame();
+      }
+
+      // ==================== GAME INITIALIZERS ====================
+      function initGame(gameId, keepScore = false) {
+        currentGame = gameId;
+        isPaused = false;
+        isGameOver = false;
+        if (!keepScore) setScore(0);
+        hideOverlay();
+        document.getElementById('pauseBtn').textContent = 'Pause';
+        document.getElementById('activeGameTitle').textContent = GAME_META[gameId].title;
+        document.getElementById('activeEraBadge').textContent = GAME_META[gameId].era;
+        document.getElementById('activeGameHint').textContent = GAME_META[gameId].hint;
+
+        document.querySelectorAll('.era-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.game === gameId);
+        });
+
         const w = canvas.width;
         const h = canvas.height;
-        if (!w || !h) return;
 
-        if (theme === 'ocean') {
-          const g = ctx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#082f49');
-          g.addColorStop(0.55, '#0c4a6e');
-          g.addColorStop(1, '#020617');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          for (let i = 0; i < 18; i++) {
-            const x = ((i * 73 + Math.sin(t * 0.7 + i) * 35) % w + w) % w;
-            const y = ((h - ((t * 32 + i * 95) % (h + 80))) + h) % h;
-            const r = 6 + (i % 5) * 6;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + (i % 4) * 0.06})`;
-            ctx.fill();
+        if (gameId === 'snake') {
+          const cols = 20, rows = 16;
+          g = {
+            cols, rows,
+            body: [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }],
+            dir: { x: 1, y: 0 },
+            nextDir: { x: 1, y: 0 },
+            food: { x: 15, y: 8 },
+            acc: 0,
+            stepMs: 125
+          };
+        } else if (gameId === 'breakout') {
+          const bricks = [];
+          const rows = 5, cols = 8;
+          const colors = ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8', '#a855f7'];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              bricks.push({ r, c, alive: true, color: colors[r % colors.length] });
+            }
           }
-        } else if (theme === 'confetti') {
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, '#451a03');
-          g.addColorStop(0.5, '#7c2d12');
-          g.addColorStop(1, '#0f172a');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          const colors = ['#fbbf24', '#fb7185', '#34d399', '#38bdf8', '#f472b6'];
-          for (let i = 0; i < 24; i++) {
-            const x = ((i * 59 + Math.sin(t * 1.4 + i) * 28) % w + w) % w;
-            const y = ((t * 55 + i * 67) % (h + 40)) - 20;
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(t * 1.8 + i);
-            ctx.fillStyle = colors[i % colors.length];
-            ctx.globalAlpha = 0.45;
-            ctx.fillRect(-7, -3, 14, 6);
-            ctx.restore();
+          g = {
+            paddleX: w / 2 - 52,
+            paddleW: 104,
+            ballX: w / 2,
+            ballY: h - 60,
+            vx: 230,
+            vy: -250,
+            bricks,
+            rows,
+            cols
+          };
+        } else if (gameId === 'shooter') {
+          g = {
+            shipX: w / 2,
+            bullets: [],
+            enemies: [],
+            fireAcc: 0,
+            spawnAcc: 0,
+            lives: 3
+          };
+        } else if (gameId === 'flappy') {
+          g = {
+            y: h * 0.45,
+            vy: 0,
+            pipes: [{ x: w + 80, gapY: h * 0.45, passed: false }],
+            gapH: 132
+          };
+        } else if (gameId === 'merge2048') {
+          g = { grid: Array.from({ length: 4 }, () => [0, 0, 0, 0]) };
+          spawn2048();
+          spawn2048();
+        } else if (gameId === 'orbit') {
+          g = {
+            angle: 0,
+            outer: true,
+            hazards: [],
+            stars: [],
+            spawnAcc: 0
+          };
+        }
+        drawCurrentGame();
+      }
+
+      function spawn2048() {
+        const empty = [];
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            if (g.grid[r][c] === 0) empty.push([r, c]);
           }
-        } else if (theme === 'neon') {
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, '#2e1065');
-          g.addColorStop(0.5, '#4c1d95');
-          g.addColorStop(1, '#090d16');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          const bars = 14;
-          const bw = w / bars;
-          for (let i = 0; i < bars; i++) {
-            const bh = 60 + Math.abs(Math.sin(t * 3.2 + i * 0.7)) * 180;
-            ctx.fillStyle = i % 2 === 0 ? 'rgba(232, 121, 249, 0.25)' : 'rgba(56, 189, 248, 0.22)';
-            ctx.fillRect(i * bw + 4, h * 0.52 - bh / 2, bw - 8, bh);
+        }
+        if (!empty.length) return;
+        const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+        g.grid[r][c] = Math.random() < 0.85 ? 2 : 4;
+      }
+
+      function move2048(dir) {
+        if (isPaused || isGameOver) return;
+        let moved = false;
+        const slideLine = (line) => {
+          const arr = line.filter(v => v !== 0);
+          for (let i = 0; i < arr.length - 1; i++) {
+            if (arr[i] === arr[i + 1]) {
+              arr[i] *= 2;
+              setScore(score + arr[i]);
+              playTone(520, 0.08, 'triangle');
+              arr.splice(i + 1, 1);
+            }
           }
-        } else if (theme === 'space') {
-          const g = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.35, h * 0.75);
-          g.addColorStop(0, '#312e81');
-          g.addColorStop(0.5, '#0f172a');
-          g.addColorStop(1, '#020617');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = 'rgba(129, 140, 248, 0.25)';
-          ctx.lineWidth = 1.5;
-          for (let r = 60; r <= 180; r += 40) {
-            ctx.beginPath();
-            ctx.arc(w * 0.5, h * 0.36, r, 0, Math.PI * 2);
-            ctx.stroke();
+          while (arr.length < 4) arr.push(0);
+          return arr;
+        };
+
+        for (let i = 0; i < 4; i++) {
+          let line = [];
+          for (let j = 0; j < 4; j++) {
+            if (dir === 'left') line.push(g.grid[i][j]);
+            else if (dir === 'right') line.push(g.grid[i][3 - j]);
+            else if (dir === 'up') line.push(g.grid[j][i]);
+            else line.push(g.grid[3 - j][i]);
           }
-          const ox = w * 0.5 + Math.cos(t * 1.1) * 140;
-          const oy = h * 0.36 + Math.sin(t * 1.1) * 140;
-          ctx.beginPath();
-          ctx.arc(ox, oy, 7, 0, Math.PI * 2);
-          ctx.fillStyle = '#38bdf8';
-          ctx.fill();
-        } else {
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, '#064e3b');
-          g.addColorStop(0.55, '#0f172a');
-          g.addColorStop(1, '#020617');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
-          ctx.lineWidth = 2;
-          for (let i = 0; i < 4; i++) {
-            const rad = ((t * 50 + i * 70) % 260) + 15;
-            ctx.beginPath();
-            ctx.arc(w * 0.5, h * 0.4, rad, 0, Math.PI * 2);
-            ctx.stroke();
+          const res = slideLine(line);
+          for (let j = 0; j < 4; j++) {
+            const prev = dir === 'left' ? g.grid[i][j] : dir === 'right' ? g.grid[i][3 - j] : dir === 'up' ? g.grid[j][i] : g.grid[3 - j][i];
+            if (prev !== res[j]) moved = true;
+            if (dir === 'left') g.grid[i][j] = res[j];
+            else if (dir === 'right') g.grid[i][3 - j] = res[j];
+            else if (dir === 'up') g.grid[j][i] = res[j];
+            else g.grid[3 - j][i] = res[j];
           }
+        }
+        if (moved) {
+          playTone(300, 0.04, 'sine', 0.05);
+          spawn2048();
+          // Check if any move remains
+          let canMove = false;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (g.grid[r][c] === 0) canMove = true;
+              if (r < 3 && g.grid[r][c] === g.grid[r + 1][c]) canMove = true;
+              if (c < 3 && g.grid[r][c] === g.grid[r][c + 1]) canMove = true;
+            }
+          }
+          if (!canMove) triggerGameOver('No Moves Left!');
         }
       }
 
-      function renderReels() {
-        const scroller = document.getElementById('reelsScroller');
-        const list = getFilteredReels();
-        scroller.innerHTML = '';
-        currentReelIdx = 0;
-        slideStartTime = performance.now();
-        stopSpeech();
+      // ==================== UPDATE LOOP ====================
+      function update(dt) {
+        if (isPaused || isGameOver) return;
+        const w = canvas.width;
+        const h = canvas.height;
 
-        list.forEach((reel, idx) => {
-          const liked = Boolean(likesMap[reel.id]);
-          const saved = Boolean(savedMap[reel.id]);
-          const totalLikes = reel.likes + (liked ? 1 : 0);
-          const commCount = (commentsMap[reel.id] || []).length;
+        if (timeWarpActive) {
+          warpTimer -= dt;
+          document.getElementById('warpCountdown').textContent = 'WARP IN ' + Math.max(0, Math.ceil(warpTimer)) + 's';
+          if (warpTimer <= 0) {
+            warpTimer = 18;
+            const nextIdx = (GAME_ORDER.indexOf(currentGame) + 1) % GAME_ORDER.length;
+            playTone(680, 0.14, 'triangle');
+            initGame(GAME_ORDER[nextIdx], true);
+            return;
+          }
+        }
 
-          const slide = document.createElement('section');
-          slide.className = 'reel-slide relative h-full w-full overflow-hidden bg-slate-950';
-          slide.dataset.reelIdx = String(idx);
-          slide.dataset.reelId = reel.id;
-
-          slide.innerHTML = `
-            <canvas class="reel-canvas absolute inset-0 h-full w-full" data-theme="${escapeHtml(reel.theme || 'space')}"></canvas>
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/92 via-black/25 to-black/40"></div>
-
-            <!-- Segmented Top Progress Bars -->
-            <div class="pointer-events-none absolute inset-x-3 top-14 z-10 flex gap-1.5">
-              ${reel.scenes.map((_, sIdx) => `
-                <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
-                  <div class="scene-bar h-full w-0 rounded-full bg-white transition-all duration-100" data-scene-bar="${sIdx}"></div>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- Center Kinetic News Subtitle Overlay -->
-            <div class="pointer-events-none absolute left-4 right-16 top-[40%] z-10 -translate-y-1/2 text-left">
-              <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white backdrop-blur-md border border-white/20">
-                ${escapeHtml(reel.region)} · ${escapeHtml(reel.category)}
-              </span>
-              <h2 class="mt-3 text-xl font-black leading-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)] sm:text-2xl">
-                ${escapeHtml(reel.title)}
-              </h2>
-              <div class="mt-4 inline-block rounded-2xl bg-black/60 px-4 py-3 text-sm font-bold leading-snug text-amber-200 backdrop-blur-md border border-white/15 shadow-xl">
-                <span class="scene-caption">${escapeHtml(reel.scenes[0])}</span>
-              </div>
-            </div>
-
-            <!-- Pause Overlay Badge -->
-            <div class="pause-indicator pointer-events-none absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/65 p-4 text-white backdrop-blur">
-              <i data-lucide="play" class="h-8 w-8 fill-white"></i>
-            </div>
-
-            <!-- Right Vertical Instagram Action Rail -->
-            <div class="absolute bottom-24 right-3 z-20 flex flex-col items-center gap-4">
-              <button type="button" data-action="like" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
-                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
-                  <i data-lucide="heart" class="h-5 w-5 ${liked ? 'text-rose-500 fill-rose-500' : 'text-white'}"></i>
-                </span>
-                <span class="like-count text-[11px] font-bold drop-shadow">${formatCount(totalLikes)}</span>
-              </button>
-
-              <button type="button" data-action="comment" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
-                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
-                  <i data-lucide="message-circle" class="h-5 w-5"></i>
-                </span>
-                <span class="comment-count text-[11px] font-bold drop-shadow">${commCount}</span>
-              </button>
-
-              <button type="button" data-action="save" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
-                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
-                  <i data-lucide="bookmark" class="h-5 w-5 ${saved ? 'text-amber-400 fill-amber-400' : 'text-white'}"></i>
-                </span>
-                <span class="text-[11px] font-bold drop-shadow">${saved ? 'Saved' : 'Save'}</span>
-              </button>
-
-              <button type="button" data-action="share" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
-                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
-                  <i data-lucide="share-2" class="h-5 w-5"></i>
-                </span>
-                <span class="text-[11px] font-bold drop-shadow">Share</span>
-              </button>
-            </div>
-
-            <!-- Bottom Creator Handle & Read More -->
-            <div class="absolute inset-x-0 bottom-0 z-20 p-4 pr-16">
-              <div class="flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 text-xs font-black text-white">
-                  ${escapeHtml(reel.handle.slice(1, 3).toUpperCase())}
-                </span>
-                <span class="text-xs font-bold text-white drop-shadow">${escapeHtml(reel.handle)}</span>
-                <button type="button" data-action="story" data-id="${reel.id}" class="rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur hover:bg-white/25 transition">
-                  Read Full Story
-                </button>
-              </div>
-              <p class="mt-2 line-clamp-2 text-xs text-slate-200 drop-shadow">${escapeHtml(reel.takeaway)}</p>
-            </div>
-          `;
-
-          // Tap to pause / Double-tap to like
-          let lastTap = 0;
-          slide.addEventListener('click', (e) => {
-            if (e.target.closest('button')) return;
-            const now = Date.now();
-            if (now - lastTap < 280) {
-              // Double-tap burst heart
-              if (!likesMap[reel.id]) {
-                likesMap[reel.id] = true;
-                saveJSON(LIKES_KEY, likesMap);
-                updateSlideButtons(slide, reel);
-              }
-              const rect = slide.getBoundingClientRect();
-              const burst = document.createElement('div');
-              burst.className = 'heart-burst pointer-events-none absolute z-30 text-rose-500';
-              burst.style.left = (e.clientX - rect.left) + 'px';
-              burst.style.top = (e.clientY - rect.top) + 'px';
-              burst.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
-              slide.appendChild(burst);
-              setTimeout(() => burst.remove(), 800);
-            } else {
-              isPaused = !isPaused;
-              slide.querySelector('.pause-indicator').classList.toggle('hidden', !isPaused);
-              if (isPaused) stopSpeech();
+        if (currentGame === 'snake') {
+          g.acc += dt * 1000;
+          if (g.acc >= g.stepMs) {
+            g.acc = 0;
+            g.dir = g.nextDir;
+            const head = { x: g.body[0].x + g.dir.x, y: g.body[0].y + g.dir.y };
+            if (head.x < 0 || head.x >= g.cols || head.y < 0 || head.y >= g.rows || g.body.some(s => s.x === head.x && s.y === head.y)) {
+              return triggerGameOver('Bonked the Wall!');
             }
-            lastTap = now;
+            g.body.unshift(head);
+            if (head.x === g.food.x && head.y === g.food.y) {
+              setScore(score + 10);
+              playTone(620, 0.08, 'square');
+              g.stepMs = Math.max(68, g.stepMs - 2);
+              g.food = { x: Math.floor(Math.random() * g.cols), y: Math.floor(Math.random() * g.rows) };
+            } else {
+              g.body.pop();
+            }
+          }
+        } else if (currentGame === 'breakout') {
+          if (keys.ArrowLeft || keys.a) g.paddleX -= 380 * dt;
+          if (keys.ArrowRight || keys.d) g.paddleX += 380 * dt;
+          g.paddleX = Math.max(6, Math.min(w - g.paddleW - 6, g.paddleX));
+
+          g.ballX += g.vx * dt;
+          g.ballY += g.vy * dt;
+          if (g.ballX < 8 || g.ballX > w - 8) { g.vx *= -1; playTone(320, 0.04); }
+          if (g.ballY < 8) { g.vy *= -1; playTone(320, 0.04); }
+          if (g.ballY > h - 26 && g.ballY < h - 10 && g.ballX >= g.paddleX && g.ballX <= g.paddleX + g.paddleW && g.vy > 0) {
+            g.vy = -Math.abs(g.vy);
+            const offset = (g.ballX - (g.paddleX + g.paddleW / 2)) / (g.paddleW / 2);
+            g.vx = offset * 300;
+            playTone(460, 0.06);
+          }
+          if (g.ballY > h + 10) return triggerGameOver('Ball Dropped!');
+
+          const bw = (w - 32) / g.cols;
+          const bh = 22;
+          let remaining = 0;
+          g.bricks.forEach(b => {
+            if (!b.alive) return;
+            remaining++;
+            const bx = 16 + b.c * bw + 3;
+            const by = 42 + b.r * (bh + 6);
+            if (g.ballX > bx && g.ballX < bx + bw - 6 && g.ballY > by && g.ballY < by + bh) {
+              b.alive = false;
+              g.vy *= -1;
+              setScore(score + 15);
+              playTone(700, 0.06, 'triangle');
+            }
+          });
+          if (remaining === 0) initGame('breakout', true);
+        } else if (currentGame === 'shooter') {
+          if (keys.ArrowLeft || keys.a) g.shipX -= 360 * dt;
+          if (keys.ArrowRight || keys.d) g.shipX += 360 * dt;
+          g.shipX = Math.max(24, Math.min(w - 24, g.shipX));
+
+          g.fireAcc += dt;
+          if (g.fireAcc > 0.22) {
+            g.fireAcc = 0;
+            g.bullets.push({ x: g.shipX, y: h - 46 });
+            playTone(840, 0.03, 'square', 0.03);
+          }
+          g.spawnAcc += dt;
+          if (g.spawnAcc > 0.85) {
+            g.spawnAcc = 0;
+            g.enemies.push({ x: 24 + Math.random() * (w - 48), y: -18, speed: 95 + Math.random() * 85 });
+          }
+          g.bullets.forEach(b => b.y -= 480 * dt);
+          g.bullets = g.bullets.filter(b => b.y > -10);
+          g.enemies.forEach(e => e.y += e.speed * dt);
+
+          g.enemies.forEach(e => {
+            g.bullets.forEach(b => {
+              if (!e.dead && !b.dead && Math.hypot(e.x - b.x, e.y - b.y) < 22) {
+                e.dead = true;
+                b.dead = true;
+                setScore(score + 20);
+                playTone(520, 0.07, 'sawtooth', 0.05);
+              }
+            });
+            if (!e.dead && e.y > h - 22) {
+              e.dead = true;
+              g.lives -= 1;
+              playTone(180, 0.14, 'sawtooth');
+              if (g.lives <= 0) triggerGameOver('Aliens Breached!');
+            }
+          });
+          g.enemies = g.enemies.filter(e => !e.dead);
+          g.bullets = g.bullets.filter(b => !b.dead);
+        } else if (currentGame === 'flappy') {
+          g.vy += 900 * dt;
+          g.y += g.vy * dt;
+          if (g.y < 10 || g.y > h - 10) return triggerGameOver('Crashed Drone!');
+          g.pipes.forEach(p => {
+            p.x -= 175 * dt;
+            if (!p.passed && p.x + 48 < 90) {
+              p.passed = true;
+              setScore(score + 10);
+              playTone(640, 0.07, 'triangle');
+            }
+            if (90 + 12 > p.x && 90 - 12 < p.x + 52) {
+              if (g.y - 12 < p.gapY - g.gapH / 2 || g.y + 12 > p.gapY + g.gapH / 2) {
+                triggerGameOver('Hit Laser Gate!');
+              }
+            }
+          });
+          if (g.pipes[g.pipes.length - 1].x < w - 210) {
+            g.pipes.push({ x: w + 40, gapY: 95 + Math.random() * (h - 190), passed: false });
+          }
+          g.pipes = g.pipes.filter(p => p.x > -70);
+        } else if (currentGame === 'orbit') {
+          g.angle += 2.35 * dt;
+          g.spawnAcc += dt;
+          if (g.spawnAcc > 0.72) {
+            g.spawnAcc = 0;
+            const ang = g.angle + 1.8 + Math.random() * 2.4;
+            const isStar = Math.random() < 0.48;
+            const outer = Math.random() < 0.5;
+            (isStar ? g.stars : g.hazards).push({ angle: ang, outer, ttl: 5.5 });
+          }
+          const cx = w / 2, cy = h / 2;
+          const rIn = Math.min(w, h) * 0.22;
+          const rOut = Math.min(w, h) * 0.36;
+          const pr = g.outer ? rOut : rIn;
+          const px = cx + Math.cos(g.angle) * pr;
+          const py = cy + Math.sin(g.angle) * pr;
+
+          g.stars.forEach(s => {
+            s.ttl -= dt;
+            const sr = s.outer ? rOut : rIn;
+            const sx = cx + Math.cos(s.angle) * sr;
+            const sy = cy + Math.sin(s.angle) * sr;
+            if (!s.hit && Math.hypot(px - sx, py - sy) < 22) {
+              s.hit = true;
+              setScore(score + 25);
+              playTone(760, 0.08, 'triangle');
+            }
+          });
+          g.hazards.forEach(hz => {
+            hz.ttl -= dt;
+            const hr = hz.outer ? rOut : rIn;
+            const hx = cx + Math.cos(hz.angle) * hr;
+            const hy = cy + Math.sin(hz.angle) * hr;
+            if (Math.hypot(px - hx, py - hy) < 20) {
+              triggerGameOver('Meteor Impact!');
+            }
+          });
+          g.stars = g.stars.filter(s => !s.hit && s.ttl > 0);
+          g.hazards = g.hazards.filter(hz => hz.ttl > 0);
+        }
+      }
+
+      // ==================== RENDERERS ====================
+      function drawCurrentGame() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = '#050816';
+        ctx.fillRect(0, 0, w, h);
+
+        if (currentGame === 'snake') {
+          const cw = w / g.cols;
+          const ch = h / g.rows;
+          ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+          for (let x = 0; x <= g.cols; x++) { ctx.beginPath(); ctx.moveTo(x * cw, 0); ctx.lineTo(x * cw, h); ctx.stroke(); }
+          for (let y = 0; y <= g.rows; y++) { ctx.beginPath(); ctx.moveTo(0, y * ch); ctx.lineTo(w, y * ch); ctx.stroke(); }
+
+          // Food
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc((g.food.x + 0.5) * cw, (g.food.y + 0.5) * ch, Math.min(cw, ch) * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Snake
+          g.body.forEach((seg, idx) => {
+            ctx.fillStyle = idx === 0 ? '#34d399' : '#10b981';
+            ctx.fillRect(seg.x * cw + 2, seg.y * ch + 2, cw - 4, ch - 4);
+          });
+        } else if (currentGame === 'breakout') {
+          const bw = (w - 32) / g.cols;
+          const bh = 22;
+          g.bricks.forEach(b => {
+            if (!b.alive) return;
+            ctx.fillStyle = b.color;
+            ctx.fillRect(16 + b.c * bw + 3, 42 + b.r * (bh + 6), bw - 6, bh);
+          });
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(g.paddleX, h - 24, g.paddleW, 12);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(g.ballX, g.ballY, 8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (currentGame === 'shooter') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('SHIELDS: ' + '♥ '.repeat(Math.max(0, g.lives)), 14, 24);
+
+          // Ship
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(g.shipX, h - 46);
+          ctx.lineTo(g.shipX - 18, h - 18);
+          ctx.lineTo(g.shipX + 18, h - 18);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#fbbf24';
+          g.bullets.forEach(b => ctx.fillRect(b.x - 2, b.y - 10, 4, 12));
+
+          ctx.fillStyle = '#f43f5e';
+          g.enemies.forEach(e => {
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, 14, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (currentGame === 'flappy') {
+          g.pipes.forEach(p => {
+            ctx.fillStyle = '#a855f7';
+            ctx.fillRect(p.x, 0, 52, p.gapY - g.gapH / 2);
+            ctx.fillRect(p.x, p.gapY + g.gapH / 2, 52, h);
+          });
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(90, g.y, 13, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (currentGame === 'merge2048') {
+          const size = Math.min(w, h) - 36;
+          const ox = (w - size) / 2;
+          const oy = (h - size) / 2;
+          const cell = size / 4;
+          const palette = {
+            0: '#1e293b', 2: '#334155', 4: '#475569', 8: '#0284c7',
+            16: '#4f46e5', 32: '#7c3aed', 64: '#c026d3', 128: '#e11d48',
+            256: '#ea580c', 512: '#d97706', 1024: '#059669', 2048: '#10b981'
+          };
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const v = g.grid[r][c];
+              ctx.fillStyle = palette[v] || '#ec4899';
+              ctx.fillRect(ox + c * cell + 5, oy + r * cell + 5, cell - 10, cell - 10);
+              if (v > 0) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 ' + (v >= 1024 ? 20 : 26) + 'px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(v), ox + c * cell + cell / 2, oy + r * cell + cell / 2);
+              }
+            }
+          }
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        } else if (currentGame === 'orbit') {
+          const cx = w / 2, cy = h / 2;
+          const rIn = Math.min(w, h) * 0.22;
+          const rOut = Math.min(w, h) * 0.36;
+          ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2); ctx.stroke();
+
+          // Core
+          ctx.fillStyle = '#6366f1';
+          ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
+
+          // Stars
+          ctx.fillStyle = '#fbbf24';
+          g.stars.forEach(s => {
+            const r = s.outer ? rOut : rIn;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(s.angle) * r, cy + Math.sin(s.angle) * r, 9, 0, Math.PI * 2);
+            ctx.fill();
           });
 
-          scroller.appendChild(slide);
-        });
+          // Hazards
+          ctx.fillStyle = '#f43f5e';
+          g.hazards.forEach(hz => {
+            const r = hz.outer ? rOut : rIn;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(hz.angle) * r, cy + Math.sin(hz.angle) * r, 11, 0, Math.PI * 2);
+            ctx.fill();
+          });
 
-        resizeCanvases();
-        if (window.lucide) window.lucide.createIcons();
-        startAnimLoop();
-      }
-
-      function updateSlideButtons(slide, reel) {
-        const liked = Boolean(likesMap[reel.id]);
-        const saved = Boolean(savedMap[reel.id]);
-        const likeBtn = slide.querySelector('[data-action="like"] svg');
-        if (likeBtn) {
-          likeBtn.setAttribute('class', 'h-5 w-5 ' + (liked ? 'text-rose-500 fill-rose-500' : 'text-white'));
-        }
-        const lc = slide.querySelector('.like-count');
-        if (lc) lc.textContent = formatCount(reel.likes + (liked ? 1 : 0));
-        const saveBtn = slide.querySelector('[data-action="save"] svg');
-        if (saveBtn) {
-          saveBtn.setAttribute('class', 'h-5 w-5 ' + (saved ? 'text-amber-400 fill-amber-400' : 'text-white'));
-        }
-        const cc = slide.querySelector('.comment-count');
-        if (cc) cc.textContent = String((commentsMap[reel.id] || []).length);
-      }
-
-      function resizeCanvases() {
-        document.querySelectorAll('.reel-canvas').forEach(c => {
-          const rect = c.getBoundingClientRect();
-          c.width = Math.max(300, Math.floor(rect.width));
-          c.height = Math.max(500, Math.floor(rect.height));
-        });
-      }
-
-      function startAnimLoop() {
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        const SCENE_MS = 3800;
-
-        function tick(now) {
-          const list = getFilteredReels();
-          const activeReel = list[currentReelIdx];
-          const activeSlide = document.querySelector(`.reel-slide[data-reel-idx="${currentReelIdx}"]`);
-
-          if (activeSlide && activeReel) {
-            const canvas = activeSlide.querySelector('.reel-canvas');
-            if (!isPaused) {
-              drawThemeFrame(canvas, activeReel.theme || 'space', now * 0.001);
-              const elapsed = now - slideStartTime;
-              const totalScenes = activeReel.scenes.length;
-              const sceneIdx = Math.floor(elapsed / SCENE_MS) % totalScenes;
-              const scenePct = ((elapsed % SCENE_MS) / SCENE_MS) * 100;
-
-              const capEl = activeSlide.querySelector('.scene-caption');
-              const targetText = activeReel.scenes[sceneIdx];
-              if (capEl && capEl.textContent !== targetText) {
-                capEl.textContent = targetText;
-              }
-              speakLine(targetText, activeReel.id + '_' + sceneIdx);
-
-              activeSlide.querySelectorAll('[data-scene-bar]').forEach((bar, i) => {
-                if (i < sceneIdx) bar.style.width = '100%';
-                else if (i === sceneIdx) bar.style.width = scenePct + '%';
-                else bar.style.width = '0%';
-              });
-            }
-          }
-          animFrameId = requestAnimationFrame(tick);
-        }
-        animFrameId = requestAnimationFrame(tick);
-      }
-
-      function scrollToReel(idx) {
-        const list = getFilteredReels();
-        if (list.length === 0) return;
-        const clamped = Math.max(0, Math.min(list.length - 1, idx));
-        const scroller = document.getElementById('reelsScroller');
-        scroller.scrollTo({ top: clamped * scroller.clientHeight, behavior: 'smooth' });
-      }
-
-      function openComments(reelId) {
-        activeCommentReelId = reelId;
-        const list = commentsMap[reelId] || [];
-        const box = document.getElementById('commentsList');
-        box.innerHTML = list.length === 0
-          ? '<p class="py-6 text-center text-slate-500">No comments yet. Be the first to react!</p>'
-          : list.map(c => `<div class="rounded-xl bg-slate-900 p-3"><span class="font-bold text-rose-300">${escapeHtml(c.user)}</span><p class="mt-0.5 text-slate-200">${escapeHtml(c.text)}</p></div>`).join('');
-        const m = document.getElementById('commentsModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-
-      function openStory(reel) {
-        document.getElementById('storyModalCat').textContent = reel.region + ' · ' + reel.category;
-        document.getElementById('storyModalTitle').textContent = reel.title;
-        document.getElementById('storyModalBody').textContent = reel.body;
-        document.getElementById('storyModalTakeaway').textContent = reel.takeaway;
-        const m = document.getElementById('storyModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-
-      async function refreshLiveFeed() {
-        if (!settings.backendUrl && !settings.apiKey) {
-          showToast('Saved! Add a backend URL or Gemini key to pull live daily reels.');
-          return;
-        }
-        showToast('Generating fresh daily news reels...');
-        try {
-          let newReels = null;
-          if (settings.backendUrl) {
-            const res = await fetch(settings.backendUrl, { redirect: 'follow' });
-            const data = await res.json();
-            if (Array.isArray(data.reels)) newReels = data.reels;
-          } else {
-            const prompt = `Generate 5 engaging short-video news reels for ${TODAY} as a strict JSON array only (no markdown). Each item: {"id":"ai1","category":"knowledge|entertainment|funny","handle":"@short.handle","region":"Country","theme":"ocean|confetti|neon|space|radar","title":"Short punchy headline","likes":12400,"scenes":["Line 1","Line 2","Line 3","Line 4"],"body":"2 short sentences","takeaway":"1 crisp takeaway"}.`;
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-            const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```$/, '').trim();
-            newReels = JSON.parse(txt);
-          }
-          if (Array.isArray(newReels) && newReels.length > 0) {
-            reels = newReels;
-            saveJSON(FEED_CACHE_KEY, reels);
-            renderReels();
-            showToast('Fresh daily AI reels loaded!');
-          }
-        } catch (err) {
-          showToast('Could not fetch live reels (' + err.message + ').');
+          // Player Orb
+          const pr = g.outer ? rOut : rIn;
+          ctx.fillStyle = '#22d3ee';
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(g.angle) * pr, cy + Math.sin(g.angle) * pr, 12, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
-      // Listeners
-      const scroller = document.getElementById('reelsScroller');
-      let scrollTimer = null;
-      scroller.addEventListener('scroll', () => {
-        clearTimeout(scrollTimer);
-        scrollTimer = setTimeout(() => {
-          const newIdx = Math.round(scroller.scrollTop / Math.max(1, scroller.clientHeight));
-          if (newIdx !== currentReelIdx) {
-            currentReelIdx = newIdx;
-            isPaused = false;
-            slideStartTime = performance.now();
-            stopSpeech();
-            document.querySelectorAll('.pause-indicator').forEach(p => p.classList.add('hidden'));
-          }
-        }, 80);
-      });
-
-      scroller.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-action]');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const id = btn.dataset.id;
-        const reel = reels.find(r => r.id === id);
-        if (!reel) return;
-        const slide = btn.closest('.reel-slide');
-
-        if (action === 'like') {
-          likesMap[id] = !likesMap[id];
-          saveJSON(LIKES_KEY, likesMap);
-          updateSlideButtons(slide, reel);
-        } else if (action === 'save') {
-          savedMap[id] = !savedMap[id];
-          saveJSON(SAVED_KEY, savedMap);
-          updateSlideButtons(slide, reel);
-          showToast(savedMap[id] ? 'Saved reel!' : 'Removed from saved.');
-        } else if (action === 'comment') {
-          openComments(id);
-        } else if (action === 'story') {
-          openStory(reel);
-        } else if (action === 'share') {
-          const txt = `${reel.title} — ${reel.takeaway}`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(() => showToast('Reel summary copied to share!'));
-          } else {
-            showToast('Ready to share!');
-          }
-        }
-      });
-
-      document.getElementById('commentForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = document.getElementById('commentInput');
-        const text = input.value.trim();
-        if (!text || !activeCommentReelId) return;
-        if (!commentsMap[activeCommentReelId]) commentsMap[activeCommentReelId] = [];
-        commentsMap[activeCommentReelId].unshift({ user: '@you', text });
-        saveJSON(COMMENTS_KEY, commentsMap);
-        input.value = '';
-        openComments(activeCommentReelId);
-        const reel = reels.find(r => r.id === activeCommentReelId);
-        const slide = document.querySelector(`.reel-slide[data-reel-id="${activeCommentReelId}"]`);
-        if (slide && reel) updateSlideButtons(slide, reel);
-      });
-
-      function setCategory(cat) {
-        activeCat = cat;
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          const active = b.dataset.cat === cat;
-          b.className = 'cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs transition ' +
-            (active ? 'bg-white/10 font-bold text-white' : 'font-semibold text-slate-300 hover:bg-white/5');
-        });
-        document.querySelectorAll('.cat-btn-mob').forEach(b => {
-          const active = b.dataset.cat === cat;
-          b.className = 'cat-btn-mob shrink-0 rounded-full px-2.5 py-1 text-[11px] transition ' +
-            (active ? 'bg-white font-bold text-slate-950' : 'glass-pill font-semibold text-white');
-        });
-        renderReels();
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        update(dt);
+        drawCurrentGame();
+        rafId = requestAnimationFrame(loop);
       }
 
-      document.querySelectorAll('[data-cat]').forEach(btn => {
-        btn.addEventListener('click', () => setCategory(btn.dataset.cat));
-      });
+      // ==================== CONTROLS ====================
+      function handleDirection(dir) {
+        ensureAudio();
+        if (isPaused || isGameOver) return;
+        if (currentGame === 'snake') {
+          if (dir === 'up' && g.dir.y !== 1) g.nextDir = { x: 0, y: -1 };
+          if (dir === 'down' && g.dir.y !== -1) g.nextDir = { x: 0, y: 1 };
+          if (dir === 'left' && g.dir.x !== 1) g.nextDir = { x: -1, y: 0 };
+          if (dir === 'right' && g.dir.x !== -1) g.nextDir = { x: 1, y: 0 };
+        } else if (currentGame === 'merge2048') {
+          move2048(dir);
+        } else if (currentGame === 'breakout') {
+          if (dir === 'left') g.paddleX -= 44;
+          if (dir === 'right') g.paddleX += 44;
+        } else if (currentGame === 'shooter') {
+          if (dir === 'left') g.shipX -= 36;
+          if (dir === 'right') g.shipX += 36;
+        }
+      }
 
-      document.getElementById('prevReelBtn').addEventListener('click', () => scrollToReel(currentReelIdx - 1));
-      document.getElementById('nextReelBtn').addEventListener('click', () => scrollToReel(currentReelIdx + 1));
+      function handleActionTap() {
+        ensureAudio();
+        if (isPaused || isGameOver) return;
+        if (currentGame === 'flappy') {
+          g.vy = -315;
+          playTone(540, 0.06, 'sine');
+        } else if (currentGame === 'orbit') {
+          g.outer = !g.outer;
+          playTone(g.outer ? 580 : 420, 0.06, 'triangle');
+        }
+      }
 
       window.addEventListener('keydown', (e) => {
-        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-        if (e.key === 'ArrowDown') { e.preventDefault(); scrollToReel(currentReelIdx + 1); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); scrollToReel(currentReelIdx - 1); }
-        else if (e.key === ' ') {
-          e.preventDefault();
-          isPaused = !isPaused;
-          const activeSlide = document.querySelector(`.reel-slide[data-reel-idx="${currentReelIdx}"]`);
-          if (activeSlide) activeSlide.querySelector('.pause-indicator').classList.toggle('hidden', !isPaused);
-          if (isPaused) stopSpeech();
-        }
+        keys[e.key] = true;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+        if (e.key === 'ArrowUp' || e.key === 'w') handleDirection('up');
+        else if (e.key === 'ArrowDown' || e.key === 's') handleDirection('down');
+        else if (e.key === 'ArrowLeft' || e.key === 'a') handleDirection('left');
+        else if (e.key === 'ArrowRight' || e.key === 'd') handleDirection('right');
+        else if (e.key === ' ') handleActionTap();
+      });
+      window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+      document.querySelectorAll('[data-dir]').forEach(btn => {
+        btn.addEventListener('click', () => handleDirection(btn.dataset.dir));
+      });
+      document.getElementById('actionTapBtn').addEventListener('click', handleActionTap);
+
+      // Pointer drag/tap directly on canvas
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        handleActionTap();
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (currentGame === 'breakout') g.paddleX = x - g.paddleW / 2;
+        if (currentGame === 'shooter') g.shipX = x;
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.buttons === 0 && e.pointerType === 'mouse') return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (currentGame === 'breakout') g.paddleX = x - g.paddleW / 2;
+        if (currentGame === 'shooter') g.shipX = x;
       });
 
-      document.getElementById('voiceToggleBtn').addEventListener('click', () => {
-        voiceEnabled = !voiceEnabled;
-        const icon = document.getElementById('voiceIcon');
-        icon.setAttribute('data-lucide', voiceEnabled ? 'volume-2' : 'volume-x');
-        if (window.lucide) window.lucide.createIcons();
-        if (!voiceEnabled) stopSpeech();
-        else lastSpokenKey = '';
-        showToast(voiceEnabled ? 'Voiceover narration ON' : 'Voiceover muted');
-      });
-
-      function openSettings() {
-        document.getElementById('backendUrlInput').value = settings.backendUrl || '';
-        document.getElementById('geminiKeyInput').value = settings.apiKey || '';
-        const m = document.getElementById('settingsModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-      document.getElementById('sidebarSettingsBtn').addEventListener('click', openSettings);
-      document.getElementById('topSettingsBtn').addEventListener('click', openSettings);
-
-      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-        settings.backendUrl = document.getElementById('backendUrlInput').value.trim();
-        settings.apiKey = document.getElementById('geminiKeyInput').value.trim();
-        saveJSON(SETTINGS_KEY, settings);
-        document.getElementById('sidebarAiBadge').textContent = (settings.backendUrl || settings.apiKey) ? 'AI Live' : 'Curated';
-        document.getElementById('settingsModal').classList.add('hidden');
-        document.getElementById('settingsModal').classList.remove('flex');
-        refreshLiveFeed();
-      });
-
-      document.getElementById('resetFeedBtn').addEventListener('click', () => {
-        settings = { backendUrl: '', apiKey: '' };
-        reels = DEFAULT_REELS;
-        saveJSON(SETTINGS_KEY, settings);
-        saveJSON(FEED_CACHE_KEY, reels);
-        document.getElementById('sidebarAiBadge').textContent = 'Curated';
-        document.getElementById('settingsModal').classList.add('hidden');
-        document.getElementById('settingsModal').classList.remove('flex');
-        renderReels();
-        showToast('Restored curated Reels feed.');
-      });
-
-      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      // UI Buttons
+      document.querySelectorAll('.era-card').forEach(btn => {
         btn.addEventListener('click', () => {
-          const m = document.getElementById(btn.getAttribute('data-close-modal'));
-          m.classList.add('hidden');
-          m.classList.remove('flex');
+          ensureAudio();
+          timeWarpActive = false;
+          document.getElementById('warpCountdown').classList.add('hidden');
+          document.getElementById('timeWarpLabel').textContent = 'Time-Warp Mode';
+          initGame(btn.dataset.game, false);
         });
       });
 
-      window.addEventListener('resize', resizeCanvases);
-      window.addEventListener('load', () => {
-        if (settings.backendUrl || settings.apiKey) {
-          document.getElementById('sidebarAiBadge').textContent = 'AI Live';
-        }
-        renderReels();
+      document.getElementById('timeWarpBtn').addEventListener('click', () => {
+        ensureAudio();
+        timeWarpActive = !timeWarpActive;
+        warpTimer = 18;
+        document.getElementById('warpCountdown').classList.toggle('hidden', !timeWarpActive);
+        document.getElementById('timeWarpLabel').textContent = timeWarpActive ? 'Stop Time-Warp' : 'Time-Warp Mode';
+        if (timeWarpActive) initGame('snake', false);
       });
+
+      document.getElementById('pauseBtn').addEventListener('click', () => {
+        if (isGameOver) return;
+        isPaused = !isPaused;
+        document.getElementById('pauseBtn').textContent = isPaused ? 'Resume' : 'Pause';
+      });
+      document.getElementById('restartBtn').addEventListener('click', () => initGame(currentGame, false));
+      document.getElementById('overlayPlayBtn').addEventListener('click', () => initGame(currentGame, false));
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundOn = !soundOn;
+        document.getElementById('soundIcon').setAttribute('data-lucide', soundOn ? 'volume-2' : 'volume-x');
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      window.addEventListener('resize', () => resizeCanvas(false));
+      window.onload = () => {
+        renderBests();
+        resizeCanvas(true);
+        initGame('snake', false);
+        drawCurrentGame();
+        if (window.lucide) window.lucide.createIcons();
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      };
     })();
   </script>
 </body>
