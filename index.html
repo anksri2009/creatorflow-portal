@@ -3,828 +3,343 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CreatorFlow AI — Admin &amp; Client Growth Portal</title>
+  <title>ReelPulse Global — Short Video News Reels</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body {
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #090e1a;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d16 55%, #020617 100%);
       color: #f8fafc;
+      height: 100%;
+      overflow: hidden;
     }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+    .reels-scroller {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scrollbar-width: none;
+    }
+    .reels-scroller::-webkit-scrollbar {
+      display: none;
+    }
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.5) translateY(-24px); opacity: 0; }
+    }
+    .heart-burst {
+      animation: heartPop 0.75s ease-out forwards;
+    }
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .agent-card {
-      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .agent-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(99, 102, 241, 0.5);
-    }
-    .agent-card.active {
-      border-color: #6366f1;
-      background: rgba(99, 102, 241, 0.12);
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+<body class="h-screen w-screen overflow-hidden select-none">
 
-  <!-- ==================== AUTH GATE (SIGN IN / SIGN UP / ADMIN) ==================== -->
-  <div id="authScreen" class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-    <div class="mb-6 flex items-center gap-3">
-      <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
-        <i data-lucide="sparkles" class="h-6 w-6 text-white"></i>
-      </div>
-      <div>
-        <h1 class="text-xl font-extrabold tracking-tight text-white">CreatorFlow AI</h1>
-        <p class="text-xs text-slate-400">Organic Instagram &amp; YouTube Growth Portal</p>
-      </div>
-    </div>
+  <!-- Desktop Left Brand Rail + Centered Reels Stage + Right Nav Controls -->
+  <div class="relative flex h-full w-full items-center justify-center">
 
-    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
-      <!-- Auth Mode Tabs -->
-      <div class="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-slate-950 p-1 border border-slate-800">
-        <button type="button" data-auth-tab="signin" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">User Login</button>
-        <button type="button" data-auth-tab="signup" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">Create Account</button>
-        <button type="button" data-auth-tab="admin" class="auth-tab rounded-lg py-2 text-xs font-semibold transition">Admin</button>
-      </div>
-
-      <!-- User Sign In Form -->
-      <form id="userSignInForm" class="auth-form space-y-4">
-        <div>
-          <label for="loginEmail" class="mb-1 block text-xs font-semibold text-slate-300">Email Address</label>
-          <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label for="loginPassword" class="mb-1 block text-xs font-semibold text-slate-300">Password</label>
-          <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Sign In to Member Portal</button>
-        <p class="text-center text-xs text-slate-400">New here? Switch to <button type="button" data-auth-tab="signup" class="font-semibold text-indigo-400 hover:underline">Create Account</button> to browse &amp; purchase plans.</p>
-      </form>
-
-      <!-- User Sign Up Form -->
-      <form id="userSignUpForm" class="auth-form hidden space-y-3.5">
-        <div>
-          <label for="regName" class="mb-1 block text-xs font-semibold text-slate-300">Full Name</label>
-          <input id="regName" type="text" required placeholder="Your name" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label for="regEmail" class="mb-1 block text-xs font-semibold text-slate-300">Email Address</label>
-          <input id="regEmail" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="regHandle" class="mb-1 block text-xs font-semibold text-slate-300">Instagram / YT ID</label>
-            <input id="regHandle" type="text" required placeholder="@yourhandle" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+    <!-- Desktop Left Sidebar -->
+    <aside class="hidden lg:flex lg:w-72 xl:w-80 h-full flex-col justify-between border-r border-white/10 bg-slate-950/60 p-6 backdrop-blur-xl">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 shadow-lg shadow-rose-500/30">
+            <i data-lucide="clapperboard" class="h-5 w-5 text-white"></i>
           </div>
           <div>
-            <label for="regNiche" class="mb-1 block text-xs font-semibold text-slate-300">Channel Niche</label>
-            <input id="regNiche" type="text" required placeholder="e.g., Tech, Vlogs" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-          </div>
-        </div>
-        <div>
-          <label for="regPassword" class="mb-1 block text-xs font-semibold text-slate-300">Create Password</label>
-          <input id="regPassword" type="password" required minlength="4" placeholder="At least 4 characters" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">Create Free Member Account</button>
-      </form>
-
-      <!-- Admin Sign In Form -->
-      <form id="adminSignInForm" class="auth-form hidden space-y-4">
-        <div class="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-200">
-          Owner access only. Manage payment VPA, pricing tiers, client orders, AI agents, and Google Sheet cloud storage.
-        </div>
-        <div>
-          <label for="adminUser" class="mb-1 block text-xs font-semibold text-slate-300">Admin User ID</label>
-          <input id="adminUser" type="text" required placeholder="Enter admin ID" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label for="adminPass" class="mb-1 block text-xs font-semibold text-slate-300">Admin Password</label>
-          <input id="adminPass" type="password" required placeholder="Enter admin password" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Sign In as Admin</button>
-      </form>
-
-      <div id="authError" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300"></div>
-    </div>
-
-    <div class="mt-5 flex items-center gap-2 text-[11px] text-slate-500">
-      <span id="authSyncDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
-      <span id="authSyncLabel">Browser storage active · Sync with Google Account in Admin</span>
-    </div>
-
-    <!-- Public Daily & Monthly Packages Showcase -->
-    <div class="mt-10 w-full max-w-5xl space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white sm:text-lg">Daily &amp; Monthly Growth Packages</h2>
-          <p class="text-xs text-slate-400">Browse packages below—create a free account above to order via UPI or Razorpay.</p>
-        </div>
-        <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
-          <button type="button" data-public-filter="all" class="public-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition">All Plans</button>
-          <button type="button" data-public-filter="daily" class="public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Daily Packages</button>
-          <button type="button" data-public-filter="monthly" class="public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Monthly Packages</button>
-        </div>
-      </div>
-      <div id="publicPlansGrid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
-    </div>
-  </div>
-
-  <!-- ==================== ADMIN APP SHELL ==================== -->
-  <div id="adminApp" class="hidden min-h-screen">
-    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-      <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-            <i data-lucide="shield-check" class="h-5 w-5 text-white"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="truncate text-sm font-bold text-white sm:text-base">CreatorFlow AI</span>
-              <span class="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">ADMIN</span>
-            </div>
-            <p class="hidden text-[11px] text-slate-400 sm:block">Owner Control Center &amp; Live Storefront Manager</p>
+            <h1 class="text-lg font-black tracking-tight text-white">ReelPulse</h1>
+            <p class="text-[11px] font-medium text-slate-400">60-Second World News Reels</p>
           </div>
         </div>
 
-        <div class="hidden rounded-lg bg-slate-900 p-1 border border-slate-800 lg:flex">
-          <button type="button" data-admin-nav="orders" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Orders &amp; Users <span id="adminOrderBadge" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px]">0</span></button>
-          <button type="button" data-admin-nav="payments" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Payment VPA &amp; Plans</button>
-          <button type="button" data-admin-nav="studio" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">AI Agents Studio</button>
-          <button type="button" data-admin-nav="revenue" class="admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Revenue</button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" id="openSyncModalBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500 transition">
-            <span id="syncDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
-            <span id="syncLabel" class="hidden sm:inline">Google Sync</span>
+        <div class="space-y-1.5">
+          <p class="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Feed Channels</p>
+          <button type="button" data-cat="all" class="cat-btn flex w-full items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-left text-xs font-bold text-white transition">
+            <i data-lucide="flame" class="h-4 w-4 text-rose-400"></i> For You (All Reels)
           </button>
-          <button type="button" id="openApiModalBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500 transition">
-            <span id="apiDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
-            <span id="apiLabel" class="hidden sm:inline">Gemini AI</span>
+          <button type="button" data-cat="knowledge" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
+            <i data-lucide="atom" class="h-4 w-4 text-sky-400"></i> Knowledge &amp; Science
           </button>
-          <button type="button" id="adminLogoutBtn" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">Logout</button>
-        </div>
-      </div>
-
-      <!-- Mobile Admin Nav -->
-      <div class="flex gap-1 overflow-x-auto border-t border-slate-800 px-4 py-2 lg:hidden">
-        <button type="button" data-admin-nav="orders" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Orders &amp; Users</button>
-        <button type="button" data-admin-nav="payments" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Payment VPA &amp; Plans</button>
-        <button type="button" data-admin-nav="studio" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">AI Studio</button>
-        <button type="button" data-admin-nav="revenue" class="admin-nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold">Revenue</button>
-      </div>
-    </header>
-
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <!-- ADMIN VIEW 1: ORDERS & USERS -->
-      <section id="admin-view-orders" class="admin-view space-y-6">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Registered Users</p>
-            <p id="kpiUsers" class="mt-1 text-2xl font-extrabold text-white">0</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Total Orders</p>
-            <p id="kpiOrders" class="mt-1 text-2xl font-extrabold text-indigo-400">0</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Approved Revenue</p>
-            <p id="kpiRevenue" class="mt-1 text-2xl font-extrabold text-emerald-400">₹0</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Live Customer VPA</p>
-            <p id="kpiLiveVpa" class="mt-1 truncate text-sm font-bold text-amber-300">yourname@upi</p>
-            <p class="mt-0.5 text-[11px] text-slate-500">Shown to all buyers</p>
-          </div>
-        </div>
-
-        <!-- Per-Transaction $10 Bonus Ledger (Tracker Only) -->
-        <div class="glass-card rounded-2xl p-4 border border-amber-500/20">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Per-Transaction Bonus Ledger ($10 USD → ₹ INR)</h3>
-                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">Accounting Tracker Only</span>
-              </div>
-              <p class="mt-0.5 text-[11px] text-slate-400">Tracks estimated partner/commission bonus per approved order. Static webpages cannot automatically credit or transfer funds into bank accounts.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-              <div class="flex items-center gap-1.5 text-xs">
-                <label for="bonusUsdInput" class="text-slate-400">$/Txn:</label>
-                <input id="bonusUsdInput" type="number" min="0" step="1" value="10" class="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white" />
-              </div>
-              <div class="flex items-center gap-1.5 text-xs">
-                <label for="bonusRateInput" class="text-slate-400">₹/USD:</label>
-                <input id="bonusRateInput" type="number" min="1" step="0.5" value="84.5" class="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white" />
-              </div>
-              <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 text-right">
-                <div id="kpiBonusTotalInr" class="text-sm font-extrabold text-amber-300">₹0</div>
-                <div id="kpiBonusMeta" class="text-[10px] text-slate-400">0 approved txns · $0 USD</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-5 py-4">
-            <div>
-              <h2 class="text-sm font-bold text-white">Client Purchase Orders</h2>
-              <p class="text-xs text-slate-400">Verify UPI UTR / Razorpay payment references, approve orders, and deliver AI growth packs.</p>
-            </div>
-            <button type="button" id="pullCloudBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500 transition">
-              <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i> Sync Now
-            </button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-900/80 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th class="px-4 py-3">Client / Handle</th>
-                  <th class="px-4 py-3">Plan &amp; Goal</th>
-                  <th class="px-4 py-3">Payment Ref (UTR)</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="adminOrdersBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl overflow-hidden">
-          <div class="border-b border-slate-800 px-5 py-4">
-            <h2 class="text-sm font-bold text-white">Registered Member Accounts</h2>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-900/80 text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th class="px-4 py-3">Name</th>
-                  <th class="px-4 py-3">Email</th>
-                  <th class="px-4 py-3">Social Handle</th>
-                  <th class="px-4 py-3">Niche</th>
-                </tr>
-              </thead>
-              <tbody id="adminUsersBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ADMIN VIEW 2: PAYMENT VPA & PLANS -->
-      <section id="admin-view-payments" class="admin-view hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/25">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold text-white">Live Payment Settings (Visible to All Users)</h2>
-              <p class="text-xs text-slate-400">Anything you save here immediately updates the UPI QR code and Razorpay button on the Customer Checkout page.</p>
-            </div>
-            <button type="button" id="adminSavePaymentBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition">
-              <i data-lucide="save" class="h-4 w-4"></i> Save &amp; Publish to Users
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div class="space-y-4 lg:col-span-7">
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label for="cfgUpiId" class="mb-1 block text-xs font-semibold text-slate-300">Your UPI ID (VPA)</label>
-                  <input id="cfgUpiId" type="text" placeholder="yourname@okaxis" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgMerchantName" class="mb-1 block text-xs font-semibold text-slate-300">Payee / Studio Name</label>
-                  <input id="cfgMerchantName" type="text" placeholder="CreatorFlow Studio" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
-                </div>
-              </div>
-              <div>
-                <label for="cfgRazorpayUrl" class="mb-1 block text-xs font-semibold text-slate-300">Razorpay Payment Page URL (Optional)</label>
-                <input id="cfgRazorpayUrl" type="url" placeholder="https://rzp.io/l/your-payment-page" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none" />
-              </div>
-              <div>
-                <label for="cfgSupportContact" class="mb-1 block text-xs font-semibold text-slate-300">Support WhatsApp / Email (Shown to Buyers)</label>
-                <input id="cfgSupportContact" type="text" placeholder="support@yourstudio.com" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/80 p-5 text-center lg:col-span-5">
-              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Buyer QR Preview</p>
-              <div class="my-3 rounded-2xl bg-white p-3">
-                <div id="adminQrPreview" class="flex h-40 w-40 items-center justify-center"></div>
-              </div>
-              <p id="adminQrLabel" class="text-xs font-semibold text-slate-300">UPI: yourname@upi</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Editable Service Plans -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-white">Storefront Plans &amp; Pricing (₹ INR)</h2>
-              <p class="text-xs text-slate-400">Edit plan names, prices, and descriptions that users see when purchasing.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="adminResetPlansBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-amber-500 transition">Load Daily + Monthly Defaults</button>
-              <button type="button" id="adminSavePlansBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition">Save Plan Changes</button>
-            </div>
-          </div>
-          <div id="adminPlansEditor" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
-        </div>
-      </section>
-
-      <!-- ADMIN VIEW 3: AI AGENTS STUDIO -->
-      <section id="admin-view-studio" class="admin-view hidden space-y-6">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <button type="button" data-agent="hooks" class="agent-card active glass-card rounded-2xl p-4 text-left">
-            <h3 class="text-sm font-bold text-white">Viral Hook &amp; Script Agent</h3>
-            <p class="mt-1 text-xs text-slate-400">3-second hooks &amp; retention scripts.</p>
+          <button type="button" data-cat="entertainment" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
+            <i data-lucide="sparkles" class="h-4 w-4 text-violet-400"></i> Entertainment &amp; Pop
           </button>
-          <button type="button" data-agent="seo" class="agent-card glass-card rounded-2xl p-4 text-left">
-            <h3 class="text-sm font-bold text-white">SEO &amp; Thumbnail Agent</h3>
-            <p class="mt-1 text-xs text-slate-400">High-CTR titles &amp; hashtag packs.</p>
-          </button>
-          <button type="button" data-agent="calendar" class="agent-card glass-card rounded-2xl p-4 text-left">
-            <h3 class="text-sm font-bold text-white">7-Day Growth Planner</h3>
-            <p class="mt-1 text-xs text-slate-400">Weekly organic posting schedule.</p>
-          </button>
-          <button type="button" data-agent="monetize" class="agent-card glass-card rounded-2xl p-4 text-left">
-            <h3 class="text-sm font-bold text-white">Monetization &amp; Pitch Agent</h3>
-            <p class="mt-1 text-xs text-slate-400">Brand outreach &amp; funnel offers.</p>
+          <button type="button" data-cat="funny" class="cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-slate-300 hover:bg-white/5 transition">
+            <i data-lucide="laugh" class="h-4 w-4 text-amber-400"></i> Funny World News
           </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <form id="adminAgentForm" class="glass-card rounded-2xl p-5 space-y-4 lg:col-span-5">
-            <h3 id="studioAgentTitle" class="text-base font-bold text-white">Viral Hook &amp; Script Agent</h3>
-            <div>
-              <label for="studioTargetOrder" class="mb-1 block text-xs font-semibold text-slate-300">Generate For (Own ID or Client Order)</label>
-              <select id="studioTargetOrder" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="studioHandle" class="mb-1 block text-xs font-semibold text-slate-300">Handle</label>
-                <input id="studioHandle" type="text" value="@my_admin_channel" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-              </div>
-              <div>
-                <label for="studioPlatform" class="mb-1 block text-xs font-semibold text-slate-300">Platform</label>
-                <select id="studioPlatform" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
-                  <option value="Instagram Reels">Instagram Reels</option>
-                  <option value="YouTube Shorts">YouTube Shorts</option>
-                  <option value="YouTube Long-Form">YouTube Long-Form</option>
-                  <option value="Instagram & YouTube">Both</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label for="studioTopic" class="mb-1 block text-xs font-semibold text-slate-300">Topic / Campaign Focus</label>
-              <input id="studioTopic" type="text" value="3 free AI tools that save 2 hours a day" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-            </div>
-            <div class="flex gap-2">
-              <button type="submit" id="studioRunBtn" class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">Run Agent</button>
-              <button type="button" id="studioRunAllBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:border-indigo-500 transition">Full Pack</button>
-            </div>
-          </form>
-
-          <div class="glass-card flex flex-col rounded-2xl p-5 lg:col-span-7">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <span class="text-sm font-bold text-white">Generated Output</span>
-              <div class="flex gap-2">
-                <button type="button" id="studioCopyBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white">Copy</button>
-                <button type="button" id="studioDeliverBtn" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">Deliver to Selected Order</button>
-              </div>
-            </div>
-            <div id="studioOutput" class="flex-1 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs sm:text-sm leading-relaxed text-slate-200 min-h-[280px] max-h-[440px]"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ADMIN VIEW 4: REVENUE PLANNER -->
-      <section id="admin-view-revenue" class="admin-view hidden space-y-6">
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div class="glass-card rounded-2xl p-5 space-y-4 lg:col-span-5">
-            <h2 class="text-base font-bold text-white">Owner Revenue Estimator</h2>
-            <div>
-              <div class="flex justify-between text-xs font-semibold"><label for="calcClients">Paying Clients</label><span id="calcClientsVal" class="text-indigo-400">5</span></div>
-              <input id="calcClients" type="range" min="0" max="30" value="5" class="mt-1.5 w-full accent-indigo-500" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-semibold"><label for="calcFee">Avg. Monthly Fee (₹)</label><span id="calcFeeVal" class="text-indigo-400">₹7,500</span></div>
-              <input id="calcFee" type="range" min="1000" max="25000" step="500" value="7500" class="mt-1.5 w-full accent-indigo-500" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-semibold"><label for="calcViews">Own Channel Monthly Views</label><span id="calcViewsVal" class="text-emerald-400">100,000</span></div>
-              <input id="calcViews" type="range" min="10000" max="2000000" step="10000" value="100000" class="mt-1.5 w-full accent-emerald-500" />
-            </div>
-            <div class="rounded-xl bg-slate-900 p-4 border border-slate-800 space-y-1.5 text-xs">
-              <div class="flex justify-between"><span class="text-slate-400">Client Revenue / mo</span><span id="revClient" class="font-bold text-indigo-300">₹37,500</span></div>
-              <div class="flex justify-between"><span class="text-slate-400">Own Channel Est. (₹45 RPM)</span><span id="revOwn" class="font-bold text-emerald-300">₹4,500</span></div>
-              <div class="flex justify-between border-t border-slate-800 pt-2 text-sm font-extrabold text-white"><span>Estimated Total / mo</span><span id="revTotal">₹42,000</span></div>
-            </div>
-          </div>
-          <div class="glass-card rounded-2xl p-5 lg:col-span-7">
-            <h3 class="mb-3 text-sm font-bold text-white">6-Month Projected Revenue (INR)</h3>
-            <div class="relative h-64 w-full">
-              <canvas id="adminRevChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ==================== USER / CUSTOMER PORTAL ==================== -->
-  <div id="userApp" class="hidden min-h-screen">
-    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600">
-            <i data-lucide="sparkles" class="h-5 w-5 text-white"></i>
-          </div>
-          <div class="min-w-0">
-            <span class="block truncate text-sm font-bold text-white sm:text-base" id="userBrandName">CreatorFlow Studio</span>
-            <span class="block truncate text-[11px] text-slate-400" id="userWelcomeSub">Welcome</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <div class="flex rounded-lg bg-slate-900 p-1 border border-slate-800">
-            <button type="button" data-user-nav="store" class="user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">Buy Growth Plans</button>
-            <button type="button" data-user-nav="myorders" class="user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition">My Orders <span id="userOrderCount" class="ml-1 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px]">0</span></button>
-          </div>
-          <button type="button" id="userLogoutBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Logout</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <!-- USER VIEW 1: STOREFRONT & CHECKOUT -->
-      <section id="user-view-store" class="user-view space-y-6">
-        <div class="glass-card rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-indigo-950/60 to-slate-900">
-          <h2 class="text-lg font-extrabold text-white sm:text-xl">Grow Your Instagram &amp; YouTube Organically</h2>
-          <p class="mt-1 text-xs sm:text-sm text-slate-300">Pick a content &amp; strategy pack tailored to your handle, pay directly via UPI or Razorpay, and receive your custom AI growth deliverables right inside your dashboard.</p>
-        </div>
-
-        <!-- Billing Cycle Filter -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="text-sm font-bold text-white">Choose a Package</h3>
-          <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
-            <button type="button" data-plan-filter="all" class="plan-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition">All Plans</button>
-            <button type="button" data-plan-filter="daily" class="plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Daily Packages</button>
-            <button type="button" data-plan-filter="monthly" class="plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition">Monthly Packages</button>
-          </div>
-        </div>
-
-        <!-- Plans Grid (Populated from Admin Settings) -->
-        <div id="userPlansGrid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
-
-        <!-- Checkout Box -->
-        <div id="userCheckoutBox" class="glass-card hidden rounded-2xl p-5 sm:p-6 border border-emerald-500/30">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Direct Checkout</span>
-              <h3 id="checkoutPlanTitle" class="text-base font-bold text-white">Selected Plan</h3>
-            </div>
-            <span id="checkoutPlanPrice" class="text-xl font-extrabold text-emerald-400">₹0</span>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <!-- Admin's Live UPI QR & Razorpay -->
-            <div class="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-950/80 p-5 text-center lg:col-span-5">
-              <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Step 1: Pay via UPI or Razorpay</p>
-              <div class="my-3 rounded-2xl bg-white p-3 shadow-lg">
-                <div id="userCheckoutQr" class="flex h-44 w-44 items-center justify-center"></div>
-              </div>
-              <p id="checkoutVpaDisplay" class="text-xs font-semibold text-white">UPI: yourname@upi</p>
-              <div class="mt-3 flex w-full gap-2">
-                <button type="button" id="userCopyVpaBtn" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500">Copy UPI ID</button>
-                <button type="button" id="userRazorpayBtn" class="hidden flex-1 rounded-xl bg-sky-600 py-2 text-xs font-semibold text-white hover:bg-sky-500">Pay via Razorpay</button>
-              </div>
-            </div>
-
-            <!-- Order Confirmation Form -->
-            <form id="userOrderForm" class="space-y-3.5 lg:col-span-7">
-              <p class="text-xs font-bold uppercase tracking-wider text-indigo-400">Step 2: Submit Your Channel Details &amp; Payment Ref</p>
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label for="orderHandle" class="mb-1 block text-xs font-semibold text-slate-300">Instagram / YouTube ID</label>
-                  <input id="orderHandle" type="text" required class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-                </div>
-                <div>
-                  <label for="orderPlatform" class="mb-1 block text-xs font-semibold text-slate-300">Platform</label>
-                  <select id="orderPlatform" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
-                    <option value="Instagram Reels">Instagram Reels</option>
-                    <option value="YouTube Shorts">YouTube Shorts</option>
-                    <option value="YouTube Long-Form">YouTube Long-Form</option>
-                    <option value="Instagram & YouTube">Both</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label for="orderGoal" class="mb-1 block text-xs font-semibold text-slate-300">What topics or goals do you want us to focus on?</label>
-                <input id="orderGoal" type="text" required placeholder="e.g., Daily tech tips to reach 50k organic followers" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-              </div>
-              <div>
-                <label for="orderUtr" class="mb-1 block text-xs font-semibold text-slate-300">UPI Transaction ID / UTR Number</label>
-                <input id="orderUtr" type="text" required placeholder="e.g., 436281920411" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-              </div>
-              <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition">Submit Order &amp; Request Deliverables</button>
-              <p id="checkoutSupportNote" class="text-[11px] text-slate-400"></p>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- USER VIEW 2: MY ORDERS & DELIVERABLES -->
-      <section id="user-view-myorders" class="user-view hidden space-y-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">My Orders &amp; Deliverables</h2>
-          <p class="text-xs text-slate-400">Track verification status and copy your custom AI growth packs once delivered by Admin.</p>
-        </div>
-        <div id="userOrdersList" class="space-y-4"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ==================== MODAL: GOOGLE ACCOUNT CLOUD SYNC ==================== -->
-  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-2xl rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-white">Link Storage to Your Google Account (Free Google Sheets DB)</h3>
-          <p class="text-xs text-slate-400">Persist your VPA, plans, user accounts, and orders in your own Google Drive so they never vanish and sync across devices.</p>
-        </div>
-        <button type="button" data-close-modal="syncModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
-      </div>
-
-      <div class="space-y-4 text-xs text-slate-300">
-        <div>
-          <label for="gasUrlInput" class="mb-1 block font-semibold text-white">Google Apps Script Web App URL</label>
-          <div class="flex gap-2">
-            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" />
-            <button type="button" id="saveGasUrlBtn" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Connect &amp; Sync</button>
-          </div>
-          <div id="gasTestStatus" class="mt-2 hidden rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[11px]"></div>
-        </div>
-
-        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-indigo-300">2-Minute Free Setup in Your Google Account:</span>
-            <button type="button" id="copyGasCodeBtn" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500">Copy Apps Script Code</button>
+            <span class="text-xs font-bold text-white">Daily AI Feed</span>
+            <span id="sidebarAiBadge" class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">Curated</span>
           </div>
-          <ol class="list-decimal space-y-1 pl-4 text-slate-300">
-            <li>Open a new Google Sheet in your Google account → click <strong>Extensions → Apps Script</strong>.</li>
-            <li>Paste the code below, save it, then click <strong>Deploy → New deployment → Web app</strong>.</li>
-            <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then click Deploy and paste the Web App URL above.</li>
-          </ol>
-          <pre id="gasCodeBlock" class="mt-2 max-h-40 overflow-y-auto rounded-lg bg-slate-950 p-3 text-[11px] text-emerald-300 border border-slate-800"></pre>
+          <p class="text-[11px] leading-relaxed text-slate-400">Connect your secure backend proxy or your own Gemini key to auto-generate fresh daily video reels.</p>
+          <button type="button" id="sidebarSettingsBtn" class="w-full rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 py-2 text-xs font-bold text-white shadow hover:opacity-95 transition">
+            AI Feed Settings
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 text-[11px] text-slate-400">
+        <div class="flex items-center gap-2"><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">↑</kbd><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">↓</kbd> Swipe reels</div>
+        <div class="flex items-center gap-2"><kbd class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200">Space</kbd> Pause / Play · Double-tap to Like</div>
+      </div>
+    </aside>
+
+    <!-- Center Vertical Reels Stage -->
+    <main class="relative flex h-full flex-1 items-center justify-center sm:py-4">
+      <!-- Phone Frame Container -->
+      <div class="relative h-full w-full sm:h-[calc(100vh-2rem)] sm:max-h-[860px] sm:w-[410px] sm:rounded-[30px] sm:border sm:border-white/15 sm:shadow-2xl sm:shadow-black/80 overflow-hidden bg-black">
+
+        <!-- Top Overlay Bar (Mobile Categories + Voiceover + Settings) -->
+        <div class="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/80 via-black/35 to-transparent px-3.5 pt-3 pb-6">
+          <div class="pointer-events-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto lg:hidden">
+              <button type="button" data-cat="all" class="cat-btn-mob shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-slate-950">For You</button>
+              <button type="button" data-cat="knowledge" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Science</button>
+              <button type="button" data-cat="entertainment" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Culture</button>
+              <button type="button" data-cat="funny" class="cat-btn-mob shrink-0 rounded-full glass-pill px-2.5 py-1 text-[11px] font-semibold text-white">Funny</button>
+            </div>
+            <div class="hidden lg:flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span class="text-xs font-extrabold tracking-wide text-white drop-shadow">REELS LIVE</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="voiceToggleBtn" class="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/20 transition" title="Toggle Voiceover Narration">
+                <i data-lucide="volume-x" id="voiceIcon" class="h-4 w-4"></i>
+              </button>
+              <button type="button" id="topSettingsBtn" class="glass-pill flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/20 transition lg:hidden" title="AI Settings">
+                <i data-lucide="settings" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
-          <div class="flex gap-2">
-            <button type="button" id="exportBackupBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500">Download JSON Backup</button>
-            <label class="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-500">
-              Restore Backup <input id="importBackupInput" type="file" accept=".json" class="hidden" />
-            </label>
-          </div>
-          <button type="button" data-close-modal="syncModal" class="rounded-lg bg-slate-800 px-4 py-1.5 text-xs font-semibold text-white">Close</button>
-        </div>
+        <!-- Scroll-Snap Reels Container -->
+        <div id="reelsScroller" class="reels-scroller h-full w-full"></div>
+      </div>
+
+      <!-- Desktop Up/Down Floating Buttons -->
+      <div class="ml-5 hidden flex-col gap-3 sm:flex">
+        <button type="button" id="prevReelBtn" class="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 transition" aria-label="Previous reel">
+          <i data-lucide="chevron-up" class="h-5 w-5"></i>
+        </button>
+        <button type="button" id="nextReelBtn" class="glass-pill flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/15 transition" aria-label="Next reel">
+          <i data-lucide="chevron-down" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- COMMENTS BOTTOM SHEET MODAL -->
+  <div id="commentsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="flex max-h-[75vh] w-full max-w-md flex-col rounded-t-3xl border border-white/15 bg-slate-950 p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Comments</h3>
+        <button type="button" data-close-modal="commentsModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <div id="commentsList" class="flex-1 space-y-3 overflow-y-auto pr-1 text-xs"></div>
+      <form id="commentForm" class="mt-3 flex gap-2 border-t border-slate-800 pt-3">
+        <input id="commentInput" type="text" required placeholder="Add a comment..." class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none" />
+        <button type="submit" class="rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 transition">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FULL STORY MODAL -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-3xl border border-white/15 bg-slate-950 p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="mb-3 flex items-center justify-between">
+        <span id="storyModalCat" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300"></span>
+        <button type="button" data-close-modal="storyModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <h2 id="storyModalTitle" class="text-lg font-extrabold text-white"></h2>
+      <p id="storyModalBody" class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300"></p>
+      <div class="mt-4 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3.5 text-xs text-amber-200">
+        <strong>Quick Takeaway:</strong> <span id="storyModalTakeaway"></span>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GEMINI API KEY ==================== -->
-  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+  <!-- AI FEED SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-white/15 bg-slate-950 p-6 shadow-2xl">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Connect Free Gemini API Key</h3>
-        <button type="button" data-close-modal="apiModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
+        <div>
+          <h3 class="text-base font-bold text-white">Daily AI Reels Auto-Update</h3>
+          <p class="text-xs text-slate-400">Connect a secure backend proxy or paste your own Gemini key locally.</p>
+        </div>
+        <button type="button" data-close-modal="settingsModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
       </div>
-      <p class="mb-3 text-xs text-slate-300">Paste a free Google AI Studio key to power live AI deliverables, or leave blank to use Smart Demo templates.</p>
-      <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none" />
-      <div class="mt-4 flex justify-end gap-2">
-        <button type="button" id="clearApiBtn" class="rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold text-rose-300">Clear</button>
-        <button type="button" id="saveApiBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Save Key</button>
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label for="backendUrlInput" class="mb-1 block font-semibold text-slate-200">Backend Proxy URL (Recommended for Gumroad)</label>
+          <input id="backendUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="geminiKeyInput" class="mb-1 block font-semibold text-slate-200">Or Your Own Gemini API Key (Browser-Only)</label>
+          <input id="geminiKeyInput" type="password" placeholder="Stored only in your browser" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="resetFeedBtn" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Reset Curated Reels</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="settingsModal" class="rounded-xl border border-slate-700 px-3 py-2 font-semibold text-slate-300">Cancel</button>
+            <button type="button" id="saveSettingsBtn" class="rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-4 py-2 font-bold text-white">Save &amp; Generate</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl"></div>
+  <div id="toast" class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-full border border-white/15 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-white shadow-2xl"></div>
 
   <script>
     (function () {
-      const DB_KEY = 'creatorflow_portal_db_v2';
-      const SESSION_KEY = 'creatorflow_portal_session_v2';
-      const API_KEY_STORE = 'creatorflow_portal_gemini_v2';
-      const GAS_URL_STORE = 'creatorflow_portal_gas_url_v2';
+      const LIKES_KEY = 'reelpulse_likes_v1';
+      const SAVED_KEY = 'reelpulse_saved_v1';
+      const COMMENTS_KEY = 'reelpulse_comments_v1';
+      const SETTINGS_KEY = 'reelpulse_settings_v1';
+      const FEED_CACHE_KEY = 'reelpulse_feed_v1';
+      const TODAY = new Date().toISOString().slice(0, 10);
 
-      // Default Admin credentials verifier (SHA-256 hex for admin / sri2009@ank)
-      const ADMIN_ID = 'admin';
-      const ADMIN_PASS_HASH = 'fdf934f649e8ab07cee0a65fc969b7e83aac2828a1997f33452dd845ed6ac97c';
-
-      const GAS_TEMPLATE = `function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var data = sheet.getRange('A1').getValue() || '{}';
-  var cb = e && e.parameter && e.parameter.callback;
-  if (cb) {
-    return ContentService.createTextOutput(cb + '(' + data + ');')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(data)
-    .setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    var existing = {};
-    try { existing = JSON.parse(sheet.getRange('A1').getValue() || '{}'); } catch (err) {}
-    var incoming = JSON.parse(e.postData.contents || '{}');
-    var merged = mergeData_(existing, incoming);
-    sheet.getRange('A1').setValue(JSON.stringify(merged));
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-function mergeData_(oldDb, newDb) {
-  var out = Object.assign({}, oldDb, newDb);
-  var uMap = {};
-  (oldDb.users || []).concat(newDb.users || []).forEach(function(u) {
-    if (u && u.email) uMap[u.email.toLowerCase()] = u;
-  });
-  out.users = Object.keys(uMap).map(function(k) { return uMap[k]; });
-  var oMap = {};
-  var rank = { Pending: 1, Approved: 2, Delivered: 3 };
-  (oldDb.orders || []).concat(newDb.orders || []).forEach(function(o) {
-    if (!o || !o.id) return;
-    var prev = oMap[o.id];
-    if (!prev || (rank[o.status] || 0) >= (rank[prev.status] || 0)) {
-      oMap[o.id] = Object.assign({}, prev || {}, o, { deliverable: o.deliverable || (prev && prev.deliverable) || '' });
-    }
-  });
-  out.orders = Object.keys(oMap).map(function(k) { return oMap[k]; });
-  return out;
-}`;
-
-      const defaultDB = {
-        payment: {
-          upiId: 'yourname@upi',
-          merchantName: 'CreatorFlow Studio',
-          razorpayUrl: '',
-          supportContact: 'support@creatorflow.in'
+      const DEFAULT_REELS = [
+        {
+          id: 'r1',
+          category: 'knowledge',
+          handle: '@deepsea.pulse',
+          region: 'Global Ocean',
+          theme: 'ocean',
+          accent: '#38bdf8',
+          title: 'Octopuses Have 3 Hearts — And 2 Stop When They Swim!',
+          likes: 14200,
+          scenes: [
+            'BREAKING SCIENCE: Why octopuses literally prefer walking over swimming.',
+            'They have TWO hearts pumping blood to their gills and ONE main heart for the body.',
+            'When they swim fast, that main heart pauses — making them tired immediately!',
+            'Plus, their blood is bright BLUE because it uses copper instead of iron.'
+          ],
+          body: 'Marine biologists have found that octopuses route oxygen across freezing ocean depths using copper-based blue blood (hemocyanin). Two branchial hearts feed the gills, while a systemic heart supplies the body—pausing during high-speed swimming.',
+          takeaway: 'Nature engineered blue copper blood to survive cold, low-oxygen ocean floors.'
         },
-        plans: [
-          {
-            id: 'plan_daily_basic',
-            name: 'Daily Reel / Short Pack',
-            price: 99,
-            cycle: 'daily',
-            badge: 'Daily Starter',
-            desc: '1 viral 3-second hook, 45s script, SEO caption, and tiered hashtag pack delivered for today.'
-          },
-          {
-            id: 'plan_daily_pro',
-            name: 'Daily Creator Pro',
-            price: 249,
-            cycle: 'daily',
-            badge: 'Daily Popular',
-            desc: '2 Reels/Shorts scripts, YouTube title & thumbnail concept, plus comment engagement prompts.'
-          },
-          {
-            id: 'plan_daily_dual',
-            name: 'Daily Dual-Platform Pack',
-            price: 499,
-            cycle: 'daily',
-            badge: 'Daily Full',
-            desc: 'Complete daily Instagram + YouTube content pack with trending hooks and CTA strategy.'
-          },
-          {
-            id: 'plan_starter',
-            name: 'Starter Monthly Pack',
-            price: 2999,
-            cycle: 'monthly',
-            badge: 'Monthly Starter',
-            desc: '12 Viral Reel/Short scripts, SEO titles, hashtag sets, and a 30-day organic posting schedule.'
-          },
-          {
-            id: 'plan_growth',
-            name: 'Growth Partner Monthly',
-            price: 7500,
-            cycle: 'monthly',
-            badge: 'Most Popular',
-            desc: '30 Reels/Shorts scripts + hooks, YouTube SEO & thumbnail concepts, plus 5 brand-deal outreach pitches.'
-          },
-          {
-            id: 'plan_agency',
-            name: 'Full Channel Ops Monthly',
-            price: 15000,
-            cycle: 'monthly',
-            badge: 'Monthly Agency',
-            desc: 'Complete Instagram + YouTube monthly organic strategy, daily scripts, and monetization funnel setup.'
-          }
-        ],
-        bonusConfig: {
-          usdPerTxn: 10,
-          usdToInrRate: 84.5
+        {
+          id: 'r2',
+          category: 'funny',
+          handle: '@quirky.world',
+          region: 'United Kingdom',
+          theme: 'confetti',
+          accent: '#fbbf24',
+          title: 'Library Book Returned 62 Years Late With a Handwritten Apology',
+          likes: 28900,
+          scenes: [
+            'FUNNY WORLD NEWS: A library drop box just delivered a 1960s surprise.',
+            'A gardening book checked out 62 years ago came back in spotless condition!',
+            'Inside was a postcard: "Sorry I packed this for college and found it with my grandkids."',
+            'Instead of a massive late fee, librarians put it on display as a legend.'
+          ],
+          body: 'Staff opening the overnight drop box discovered a pristine 1960s gardening guide slipped inside alongside a handwritten postcard. Rather than charging decades of overdue fines, the library waived the fee and celebrated the honest return.',
+          takeaway: 'It is never too late to return what you borrowed—especially with a great note.'
         },
-        users: [],
-        orders: []
-      };
-
-      let db = loadDB();
-      let session = loadSession();
-      let apiKey = loadLS(API_KEY_STORE, '');
-      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxk20BahZtWal5v5QCiX3BnzML4YddRbmyRnhsWd2x2wi_dzMOvor6kp7JnUC521B0o4Q/exec';
-      let gasUrl = loadLS(GAS_URL_STORE, DEFAULT_GAS_URL);
-      let selectedAgent = 'hooks';
-      let selectedCheckoutPlanId = null;
-      let lastStudioOutput = '';
-      let revChart = null;
-
-      function loadLS(k, fallback) {
-        try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
-      }
-      function saveLS(k, v) {
-        try {
-          if (v) localStorage.setItem(k, v);
-          else localStorage.removeItem(k);
-        } catch (e) {}
-      }
-
-      function ensureDailyAndMonthlyPlans(targetDb) {
-        if (!targetDb || !Array.isArray(targetDb.plans)) return targetDb;
-        const hasDaily = targetDb.plans.some(p => p.cycle === 'daily');
-        if (!hasDaily) {
-          const dailyDefaults = JSON.parse(JSON.stringify(defaultDB.plans.filter(p => p.cycle === 'daily')));
-          targetDb.plans.forEach(p => { if (!p.cycle) p.cycle = 'monthly'; });
-          targetDb.plans = dailyDefaults.concat(targetDb.plans);
+        {
+          id: 'r3',
+          category: 'entertainment',
+          handle: '@tokyo.vibes',
+          region: 'Japan · Culture',
+          theme: 'neon',
+          accent: '#e879f9',
+          title: 'Silent Disco Street Tours Are Taking Over Late-Night City Walks',
+          likes: 19400,
+          scenes: [
+            'CULTURE TREND: Tourists are dancing through quiet streets in total silence!',
+            'Everyone wears synced glowing wireless headphones playing retro pop & movie hits.',
+            'Zero noise complaints for locals, maximum festival energy for travelers.',
+            'Solo travelers say it is the fastest way to make instant friends abroad.'
+          ],
+          body: 'Guided headphone walking tours let small groups listen to synced playlists spanning city pop, movie soundtracks, and local trivia without disturbing nearby neighborhoods.',
+          takeaway: 'Quiet urban etiquette + shared music turns ordinary sightseeing into a party.'
+        },
+        {
+          id: 'r4',
+          category: 'knowledge',
+          handle: '@orbit.daily',
+          region: 'Space · GPS',
+          theme: 'space',
+          accent: '#818cf8',
+          title: 'Your Phone’s GPS Uses Einstein’s Relativity Every Single Day',
+          likes: 31500,
+          scenes: [
+            'MIND-BLOWING FACT: Without Einstein, Google Maps would drift by 10 km a day!',
+            'GPS satellites carry atomic clocks orbiting 20,000 km above Earth.',
+            'Because gravity is weaker up there, time ticks slightly faster for those satellites.',
+            'Engineers program relativistic math into orbit so your cab arrives at the right gate.'
+          ],
+          body: 'Navigation satellites carry atomic clocks whose time drifts by microseconds daily due to Einstein’s general and special relativity. Without continuous relativistic corrections, location errors would accumulate rapidly.',
+          takeaway: 'Every map route you check is a live physics experiment in your pocket.'
+        },
+        {
+          id: 'r5',
+          category: 'funny',
+          handle: '@outback.laughs',
+          region: 'Australia',
+          theme: 'radar',
+          accent: '#34d399',
+          title: 'Cockatoo Caught on CCTV Outsmarting Neighborhood Trash Locks',
+          likes: 22100,
+          scenes: [
+            'WILDLIFE COMEDY: Neighborhood security cameras caught a feathered locksmith!',
+            'A clever cockatoo watched humans for 3 weeks to learn how to flip the latch.',
+            'Neighbors added weighted clips — and the birds started testing new angles by dawn.',
+            'Scientists confirm cockatoos actually teach bin-opening tricks to their friends!'
+          ],
+          body: 'Wildlife researchers confirm that sulphur-crested cockatoos are social problem-solvers capable of learning mechanical sequences by observation and passing them across local flocks.',
+          takeaway: 'Never underestimate a bird that treats backyard latches like escape rooms.'
         }
-        return targetDb;
-      }
+      ];
 
-      function loadDB() {
+      let reels = loadJSON(FEED_CACHE_KEY, DEFAULT_REELS);
+      let likesMap = loadJSON(LIKES_KEY, {});
+      let savedMap = loadJSON(SAVED_KEY, {});
+      let commentsMap = loadJSON(COMMENTS_KEY, {
+        r1: [{ user: '@maya_sci', text: 'Blue copper blood is wild!!' }],
+        r2: [{ user: '@rohan.k', text: '62 years late and still spotless is respect 😂' }]
+      });
+      let settings = loadJSON(SETTINGS_KEY, { backendUrl: '', apiKey: '' });
+
+      let activeCat = 'all';
+      let currentReelIdx = 0;
+      let isPaused = false;
+      let voiceEnabled = false;
+      let activeCommentReelId = null;
+      let animFrameId = null;
+      let slideStartTime = performance.now();
+      let lastSpokenKey = '';
+
+      function loadJSON(k, fb) {
         try {
-          const raw = localStorage.getItem(DB_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.payment && Array.isArray(parsed.plans)) {
-              return ensureDailyAndMonthlyPlans(parsed);
-            }
-          }
-        } catch (e) {}
-        return JSON.parse(JSON.stringify(defaultDB));
+          const r = localStorage.getItem(k);
+          return r ? JSON.parse(r) : fb;
+        } catch (e) { return fb; }
       }
-
-      async function saveDB(pushCloud = true) {
-        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
-        if (pushCloud && gasUrl) {
-          await pushToGoogleSheet();
-        }
-      }
-
-      function loadSession() {
-        try {
-          const raw = localStorage.getItem(SESSION_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) { return null; }
-      }
-
-      function setSession(s) {
-        session = s;
-        try {
-          if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-          else localStorage.removeItem(SESSION_KEY);
-        } catch (e) {}
-      }
-
-      async function sha256Hex(str) {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-        return str;
+      function saveJSON(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
       }
 
       function escapeHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function formatINR(n) {
-        return '₹' + Number(n || 0).toLocaleString('en-IN');
+      function formatCount(n) {
+        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(n);
       }
 
       function showToast(msg) {
@@ -832,997 +347,541 @@ function mergeData_(oldDb, newDb) {
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
-      function copyText(text) {
-        if (!text) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
-      }
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
-        document.body.removeChild(ta);
+      function getFilteredReels() {
+        return reels.filter(r => activeCat === 'all' || r.category === activeCat);
       }
 
-      function buildUpiUri(amount, note) {
-        const pa = encodeURIComponent(db.payment.upiId || 'yourname@upi');
-        const pn = encodeURIComponent(db.payment.merchantName || 'CreatorFlow Studio');
-        const am = encodeURIComponent(String(amount || 0));
-        const tn = encodeURIComponent(note || 'Growth Plan');
-        return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
-      }
-
-      function renderQR(containerId, uri, size) {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = '';
-        if (window.QRCode) {
-          new window.QRCode(el, {
-            text: uri,
-            width: size,
-            height: size,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: window.QRCode.CorrectLevel.M
-          });
-        } else {
-          el.innerHTML = '<span class="text-xs text-slate-700">QR ready online</span>';
-        }
-      }
-
-      // ==================== MERGE & GOOGLE SHEETS CLOUD SYNC ====================
-      function mergeDB(localDb, remoteDb) {
-        const merged = Object.assign({}, defaultDB, localDb || {}, remoteDb || {});
-        merged.payment = Object.assign({}, defaultDB.payment, (localDb && localDb.payment) || {}, (remoteDb && remoteDb.payment) || {});
-        merged.bonusConfig = Object.assign({}, defaultDB.bonusConfig, (localDb && localDb.bonusConfig) || {}, (remoteDb && remoteDb.bonusConfig) || {});
-        merged.plans = (remoteDb && Array.isArray(remoteDb.plans) && remoteDb.plans.length)
-          ? remoteDb.plans
-          : ((localDb && Array.isArray(localDb.plans) && localDb.plans.length) ? localDb.plans : defaultDB.plans);
-
-        // Union users by lowercase email so users never disappear
-        const userMap = new Map();
-        [...((localDb && localDb.users) || []), ...((remoteDb && remoteDb.users) || [])].forEach(u => {
-          if (u && u.email) userMap.set(u.email.toLowerCase(), u);
-        });
-        merged.users = Array.from(userMap.values());
-
-        // Union orders by id, keeping highest status & deliverable
-        const statusRank = { Pending: 1, Approved: 2, Delivered: 3 };
-        const orderMap = new Map();
-        [...((localDb && localDb.orders) || []), ...((remoteDb && remoteDb.orders) || [])].forEach(o => {
-          if (!o || !o.id) return;
-          const prev = orderMap.get(o.id);
-          if (!prev) {
-            orderMap.set(o.id, o);
-          } else {
-            const win = (statusRank[o.status] || 0) >= (statusRank[prev.status] || 0) ? o : prev;
-            orderMap.set(o.id, Object.assign({}, prev, win, {
-              deliverable: o.deliverable || prev.deliverable || ''
-            }));
-          }
-        });
-        merged.orders = Array.from(orderMap.values());
-        return ensureDailyAndMonthlyPlans(merged);
-      }
-
-      function fetchJsonp(url, timeoutMs = 8000) {
-        return new Promise((resolve, reject) => {
-          const cbName = '__cfJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-          const script = document.createElement('script');
-          let done = false;
-          const cleanup = () => {
-            done = true;
-            try { delete window[cbName]; } catch (e) {}
-            if (script.parentNode) script.parentNode.removeChild(script);
-          };
-          const timer = setTimeout(() => {
-            if (!done) { cleanup(); reject(new Error('JSONP timeout — check Apps Script deployment')); }
-          }, timeoutMs);
-          window[cbName] = (data) => {
-            clearTimeout(timer);
-            cleanup();
-            resolve(data);
-          };
-          script.onerror = () => {
-            clearTimeout(timer);
-            cleanup();
-            reject(new Error('Blocked by browser shield/ad-blocker or Apps Script not public ("Who has access: Anyone")'));
-          };
-          const sep = url.includes('?') ? '&' : '?';
-          script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
-          document.head.appendChild(script);
-        });
-      }
-
-      async function pullFromGoogleSheet(silent = false) {
-        if (!gasUrl) return { ok: false, reason: 'No Google Apps Script URL configured.' };
-        let remote = null;
+      function speakLine(text, key) {
+        if (!voiceEnabled || !('speechSynthesis' in window) || lastSpokenKey === key) return;
+        lastSpokenKey = key;
         try {
-          const sep = gasUrl.includes('?') ? '&' : '?';
-          const res = await fetch(gasUrl + sep + 't=' + Date.now(), {
-            method: 'GET',
-            redirect: 'follow'
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const text = await res.text();
-          remote = JSON.parse(text);
-        } catch (fetchErr) {
-          // Automatic JSONP fallback when fetch() hits Failed to fetch / CORS redirect blocks
-          try {
-            remote = await fetchJsonp(gasUrl);
-          } catch (jsonpErr) {
-            if (!silent) showToast('Sync blocked: disable ad-blocker shield for this site or redeploy Apps Script with JSONP code.');
-            return { ok: false, reason: jsonpErr.message };
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 1.04;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        lastSpokenKey = '';
+      }
+
+      // 60fps Generative Motion-Graphics Background Renderer
+      function drawThemeFrame(canvas, theme, t) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (!w || !h) return;
+
+        if (theme === 'ocean') {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#082f49');
+          g.addColorStop(0.55, '#0c4a6e');
+          g.addColorStop(1, '#020617');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 18; i++) {
+            const x = ((i * 73 + Math.sin(t * 0.7 + i) * 35) % w + w) % w;
+            const y = ((h - ((t * 32 + i * 95) % (h + 80))) + h) % h;
+            const r = 6 + (i % 5) * 6;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(56, 189, 248, ${0.12 + (i % 4) * 0.06})`;
+            ctx.fill();
           }
-        }
-        if (remote && (remote.payment || Array.isArray(remote.users) || Array.isArray(remote.orders))) {
-          db = mergeDB(db, remote);
-          try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
-          if (!silent) showToast('Synced & merged latest data from Google Sheet!');
-        } else if (!silent) {
-          showToast('Connected to empty Google Sheet—save once to initialize.');
-        }
-        return { ok: true };
-      }
-
-      async function pushToGoogleSheet(showStatus = false) {
-        if (!gasUrl) return { ok: false, reason: 'No URL' };
-        try {
-          const res = await fetch(gasUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(db)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const text = await res.text();
-          if (text.trim().startsWith('<')) {
-            throw new Error('Apps Script returned HTML login/error page. Redeploy with "Execute as: Me" and "Who has access: Anyone".');
+        } else if (theme === 'confetti') {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#451a03');
+          g.addColorStop(0.5, '#7c2d12');
+          g.addColorStop(1, '#0f172a');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          const colors = ['#fbbf24', '#fb7185', '#34d399', '#38bdf8', '#f472b6'];
+          for (let i = 0; i < 24; i++) {
+            const x = ((i * 59 + Math.sin(t * 1.4 + i) * 28) % w + w) % w;
+            const y = ((t * 55 + i * 67) % (h + 40)) - 20;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(t * 1.8 + i);
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.globalAlpha = 0.45;
+            ctx.fillRect(-7, -3, 14, 6);
+            ctx.restore();
           }
-          if (showStatus) showToast('Saved to Google Sheet!');
-          return { ok: true };
-        } catch (e) {
-          // Fallback no-cors attempt in case of strict browser redirect policy
-          try {
-            await fetch(gasUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(db)
-            });
-            return { ok: true, fallback: true };
-          } catch (e2) {
-            if (showStatus) showToast('Google Sheet save failed: ' + e.message);
-            return { ok: false, reason: e.message };
+        } else if (theme === 'neon') {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#2e1065');
+          g.addColorStop(0.5, '#4c1d95');
+          g.addColorStop(1, '#090d16');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          const bars = 14;
+          const bw = w / bars;
+          for (let i = 0; i < bars; i++) {
+            const bh = 60 + Math.abs(Math.sin(t * 3.2 + i * 0.7)) * 180;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(232, 121, 249, 0.25)' : 'rgba(56, 189, 248, 0.22)';
+            ctx.fillRect(i * bw + 4, h * 0.52 - bh / 2, bw - 8, bh);
           }
-        }
-      }
-
-      function updateStatusDots() {
-        const synced = Boolean(gasUrl);
-        document.getElementById('syncDot').className = 'h-2 w-2 rounded-full ' + (synced ? 'bg-emerald-400' : 'bg-amber-400');
-        document.getElementById('syncLabel').textContent = synced ? 'Google Synced' : 'Google Sync';
-        document.getElementById('authSyncLabel').textContent = synced
-          ? 'Google Account Sheet sync connected'
-          : 'Browser storage active · Connect Google Sheet in Admin';
-
-        document.getElementById('apiDot').className = 'h-2 w-2 rounded-full ' + (apiKey ? 'bg-emerald-400' : 'bg-amber-400');
-        document.getElementById('apiLabel').textContent = apiKey ? 'Gemini Live' : 'Smart Demo';
-      }
-
-      // ==================== AUTH ROUTING ====================
-      function setAuthTab(tab) {
-        document.getElementById('authError').classList.add('hidden');
-        document.querySelectorAll('.auth-tab').forEach(btn => {
-          const active = btn.dataset.authTab === tab;
-          btn.className = 'auth-tab rounded-lg py-2 text-xs font-semibold transition ' +
-            (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
-        });
-        document.getElementById('userSignInForm').classList.toggle('hidden', tab !== 'signin');
-        document.getElementById('userSignUpForm').classList.toggle('hidden', tab !== 'signup');
-        document.getElementById('adminSignInForm').classList.toggle('hidden', tab !== 'admin');
-      }
-
-      function showAuthError(msg) {
-        const el = document.getElementById('authError');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
-
-      function renderAppForSession() {
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('adminApp').classList.add('hidden');
-        document.getElementById('userApp').classList.add('hidden');
-
-        if (!session) {
-          document.getElementById('authScreen').classList.remove('hidden');
-          setAuthTab('signin');
-          renderPublicPlans();
-          return;
-        }
-        if (session.role === 'admin') {
-          document.getElementById('adminApp').classList.remove('hidden');
-          switchAdminView('orders');
+        } else if (theme === 'space') {
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.35, h * 0.75);
+          g.addColorStop(0, '#312e81');
+          g.addColorStop(0.5, '#0f172a');
+          g.addColorStop(1, '#020617');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(129, 140, 248, 0.25)';
+          ctx.lineWidth = 1.5;
+          for (let r = 60; r <= 180; r += 40) {
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.36, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          const ox = w * 0.5 + Math.cos(t * 1.1) * 140;
+          const oy = h * 0.36 + Math.sin(t * 1.1) * 140;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
         } else {
-          document.getElementById('userApp').classList.remove('hidden');
-          renderUserPortalHeader();
-          switchUserView('store');
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#064e3b');
+          g.addColorStop(0.55, '#0f172a');
+          g.addColorStop(1, '#020617');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 4; i++) {
+            const rad = ((t * 50 + i * 70) % 260) + 15;
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.4, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
-        if (window.lucide) window.lucide.createIcons();
       }
 
-      // ==================== ADMIN VIEWS ====================
-      function switchAdminView(view) {
-        document.querySelectorAll('.admin-view').forEach(el => el.classList.add('hidden'));
-        document.getElementById('admin-view-' + view).classList.remove('hidden');
-        document.querySelectorAll('.admin-nav-tab').forEach(btn => {
-          const active = btn.dataset.adminNav === view;
-          btn.className = 'admin-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition ' +
-            (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
-        });
-        if (view === 'orders') renderAdminOrders();
-        if (view === 'payments') renderAdminPayments();
-        if (view === 'studio') renderAdminStudioOptions();
-        if (view === 'revenue') updateAdminRevenue();
-      }
+      function renderReels() {
+        const scroller = document.getElementById('reelsScroller');
+        const list = getFilteredReels();
+        scroller.innerHTML = '';
+        currentReelIdx = 0;
+        slideStartTime = performance.now();
+        stopSpeech();
 
-      function renderAdminOrders() {
-        document.getElementById('kpiUsers').textContent = db.users.length;
-        document.getElementById('kpiOrders').textContent = db.orders.length;
-        document.getElementById('adminOrderBadge').textContent = db.orders.length;
-        const approvedRev = db.orders.filter(o => o.status !== 'Pending').reduce((s, o) => s + Number(o.amount || 0), 0);
-        document.getElementById('kpiRevenue').textContent = formatINR(approvedRev);
-        document.getElementById('kpiLiveVpa').textContent = db.payment.upiId || 'Not set';
-        const bCfg = db.bonusConfig || { usdPerTxn: 10, usdToInrRate: 84.5 };
-        document.getElementById('bonusUsdInput').value = bCfg.usdPerTxn;
-        document.getElementById('bonusRateInput').value = bCfg.usdToInrRate;
-        updateBonusLedgerDisplay();
+        list.forEach((reel, idx) => {
+          const liked = Boolean(likesMap[reel.id]);
+          const saved = Boolean(savedMap[reel.id]);
+          const totalLikes = reel.likes + (liked ? 1 : 0);
+          const commCount = (commentsMap[reel.id] || []).length;
 
-        const tbody = document.getElementById('adminOrdersBody');
-        tbody.innerHTML = '';
-        if (db.orders.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">No client orders yet. When users sign up and purchase a plan, their orders appear here.</td></tr>';
-        } else {
-          db.orders.forEach(ord => {
-            const tr = document.createElement('tr');
-            const statusCls = ord.status === 'Delivered'
-              ? 'bg-emerald-500/15 text-emerald-300'
-              : ord.status === 'Approved'
-                ? 'bg-sky-500/15 text-sky-300'
-                : 'bg-amber-500/15 text-amber-300';
-            tr.innerHTML = `
-              <td class="px-4 py-3">
-                <div class="font-bold text-white">${escapeHtml(ord.handle)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(ord.userEmail)} · ${escapeHtml(ord.platform)}</div>
-              </td>
-              <td class="px-4 py-3">
-                <div class="font-semibold text-indigo-300">${escapeHtml(ord.planName)} (${formatINR(ord.amount)})</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(ord.goal)}</div>
-              </td>
-              <td class="px-4 py-3 font-mono text-xs text-slate-200">${escapeHtml(ord.utr)}</td>
-              <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls}">${escapeHtml(ord.status)}</span></td>
-              <td class="px-4 py-3 text-right">
-                <div class="inline-flex flex-wrap justify-end gap-1.5">
-                  ${ord.status === 'Pending' ? `<button type="button" data-approve-order="${ord.id}" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500">Approve</button>` : ''}
-                  <button type="button" data-fulfill-order="${ord.id}" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500">Open in AI Studio</button>
+          const slide = document.createElement('section');
+          slide.className = 'reel-slide relative h-full w-full overflow-hidden bg-slate-950';
+          slide.dataset.reelIdx = String(idx);
+          slide.dataset.reelId = reel.id;
+
+          slide.innerHTML = `
+            <canvas class="reel-canvas absolute inset-0 h-full w-full" data-theme="${escapeHtml(reel.theme || 'space')}"></canvas>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/92 via-black/25 to-black/40"></div>
+
+            <!-- Segmented Top Progress Bars -->
+            <div class="pointer-events-none absolute inset-x-3 top-14 z-10 flex gap-1.5">
+              ${reel.scenes.map((_, sIdx) => `
+                <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
+                  <div class="scene-bar h-full w-0 rounded-full bg-white transition-all duration-100" data-scene-bar="${sIdx}"></div>
                 </div>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
-        }
-
-        const ubody = document.getElementById('adminUsersBody');
-        ubody.innerHTML = '';
-        if (db.users.length === 0) {
-          ubody.innerHTML = '<tr><td colspan="4" class="px-4 py-5 text-center text-xs text-slate-400">No registered users yet.</td></tr>';
-        } else {
-          db.users.forEach(u => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td class="px-4 py-3 font-semibold text-white">${escapeHtml(u.name)}</td>
-              <td class="px-4 py-3 text-slate-300">${escapeHtml(u.email)}</td>
-              <td class="px-4 py-3 text-indigo-300">${escapeHtml(u.handle)}</td>
-              <td class="px-4 py-3 text-slate-400">${escapeHtml(u.niche)}</td>
-            `;
-            ubody.appendChild(tr);
-          });
-        }
-      }
-
-      function renderAdminPayments() {
-        document.getElementById('cfgUpiId').value = db.payment.upiId || '';
-        document.getElementById('cfgMerchantName').value = db.payment.merchantName || '';
-        document.getElementById('cfgRazorpayUrl').value = db.payment.razorpayUrl || '';
-        document.getElementById('cfgSupportContact').value = db.payment.supportContact || '';
-        refreshAdminQrPreview();
-
-        const plansBox = document.getElementById('adminPlansEditor');
-        plansBox.innerHTML = '';
-        db.plans.forEach((plan, idx) => {
-          const card = document.createElement('div');
-          card.className = 'rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2.5';
-          const cycle = plan.cycle === 'daily' ? 'daily' : 'monthly';
-          card.innerHTML = `
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase ${cycle === 'daily' ? 'text-amber-400' : 'text-indigo-400'}">${cycle === 'daily' ? 'Daily Package' : 'Monthly Package'}</span>
-              <select data-plan-field="cycle" data-plan-idx="${idx}" class="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-200">
-                <option value="daily" ${cycle === 'daily' ? 'selected' : ''}>Daily</option>
-                <option value="monthly" ${cycle === 'monthly' ? 'selected' : ''}>Monthly</option>
-              </select>
+              `).join('')}
             </div>
-            <div>
-              <label class="mb-1 block text-[11px] text-slate-400">Plan Title</label>
-              <input data-plan-field="name" data-plan-idx="${idx}" type="text" value="${escapeHtml(plan.name)}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Center Kinetic News Subtitle Overlay -->
+            <div class="pointer-events-none absolute left-4 right-16 top-[40%] z-10 -translate-y-1/2 text-left">
+              <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white backdrop-blur-md border border-white/20">
+                ${escapeHtml(reel.region)} · ${escapeHtml(reel.category)}
+              </span>
+              <h2 class="mt-3 text-xl font-black leading-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)] sm:text-2xl">
+                ${escapeHtml(reel.title)}
+              </h2>
+              <div class="mt-4 inline-block rounded-2xl bg-black/60 px-4 py-3 text-sm font-bold leading-snug text-amber-200 backdrop-blur-md border border-white/15 shadow-xl">
+                <span class="scene-caption">${escapeHtml(reel.scenes[0])}</span>
+              </div>
             </div>
-            <div>
-              <label class="mb-1 block text-[11px] text-slate-400">Price (₹ INR)</label>
-              <input data-plan-field="price" data-plan-idx="${idx}" type="number" min="1" value="${Number(plan.price)}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white" />
+
+            <!-- Pause Overlay Badge -->
+            <div class="pause-indicator pointer-events-none absolute left-1/2 top-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/65 p-4 text-white backdrop-blur">
+              <i data-lucide="play" class="h-8 w-8 fill-white"></i>
             </div>
-            <div>
-              <label class="mb-1 block text-[11px] text-slate-400">What Buyer Gets</label>
-              <textarea data-plan-field="desc" data-plan-idx="${idx}" rows="3" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white">${escapeHtml(plan.desc)}</textarea>
+
+            <!-- Right Vertical Instagram Action Rail -->
+            <div class="absolute bottom-24 right-3 z-20 flex flex-col items-center gap-4">
+              <button type="button" data-action="like" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
+                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
+                  <i data-lucide="heart" class="h-5 w-5 ${liked ? 'text-rose-500 fill-rose-500' : 'text-white'}"></i>
+                </span>
+                <span class="like-count text-[11px] font-bold drop-shadow">${formatCount(totalLikes)}</span>
+              </button>
+
+              <button type="button" data-action="comment" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
+                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
+                  <i data-lucide="message-circle" class="h-5 w-5"></i>
+                </span>
+                <span class="comment-count text-[11px] font-bold drop-shadow">${commCount}</span>
+              </button>
+
+              <button type="button" data-action="save" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
+                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
+                  <i data-lucide="bookmark" class="h-5 w-5 ${saved ? 'text-amber-400 fill-amber-400' : 'text-white'}"></i>
+                </span>
+                <span class="text-[11px] font-bold drop-shadow">${saved ? 'Saved' : 'Save'}</span>
+              </button>
+
+              <button type="button" data-action="share" data-id="${reel.id}" class="flex flex-col items-center gap-1 text-white">
+                <span class="glass-pill flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 transition">
+                  <i data-lucide="share-2" class="h-5 w-5"></i>
+                </span>
+                <span class="text-[11px] font-bold drop-shadow">Share</span>
+              </button>
+            </div>
+
+            <!-- Bottom Creator Handle & Read More -->
+            <div class="absolute inset-x-0 bottom-0 z-20 p-4 pr-16">
+              <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 text-xs font-black text-white">
+                  ${escapeHtml(reel.handle.slice(1, 3).toUpperCase())}
+                </span>
+                <span class="text-xs font-bold text-white drop-shadow">${escapeHtml(reel.handle)}</span>
+                <button type="button" data-action="story" data-id="${reel.id}" class="rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur hover:bg-white/25 transition">
+                  Read Full Story
+                </button>
+              </div>
+              <p class="mt-2 line-clamp-2 text-xs text-slate-200 drop-shadow">${escapeHtml(reel.takeaway)}</p>
             </div>
           `;
-          plansBox.appendChild(card);
+
+          // Tap to pause / Double-tap to like
+          let lastTap = 0;
+          slide.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const now = Date.now();
+            if (now - lastTap < 280) {
+              // Double-tap burst heart
+              if (!likesMap[reel.id]) {
+                likesMap[reel.id] = true;
+                saveJSON(LIKES_KEY, likesMap);
+                updateSlideButtons(slide, reel);
+              }
+              const rect = slide.getBoundingClientRect();
+              const burst = document.createElement('div');
+              burst.className = 'heart-burst pointer-events-none absolute z-30 text-rose-500';
+              burst.style.left = (e.clientX - rect.left) + 'px';
+              burst.style.top = (e.clientY - rect.top) + 'px';
+              burst.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+              slide.appendChild(burst);
+              setTimeout(() => burst.remove(), 800);
+            } else {
+              isPaused = !isPaused;
+              slide.querySelector('.pause-indicator').classList.toggle('hidden', !isPaused);
+              if (isPaused) stopSpeech();
+            }
+            lastTap = now;
+          });
+
+          scroller.appendChild(slide);
+        });
+
+        resizeCanvases();
+        if (window.lucide) window.lucide.createIcons();
+        startAnimLoop();
+      }
+
+      function updateSlideButtons(slide, reel) {
+        const liked = Boolean(likesMap[reel.id]);
+        const saved = Boolean(savedMap[reel.id]);
+        const likeBtn = slide.querySelector('[data-action="like"] svg');
+        if (likeBtn) {
+          likeBtn.setAttribute('class', 'h-5 w-5 ' + (liked ? 'text-rose-500 fill-rose-500' : 'text-white'));
+        }
+        const lc = slide.querySelector('.like-count');
+        if (lc) lc.textContent = formatCount(reel.likes + (liked ? 1 : 0));
+        const saveBtn = slide.querySelector('[data-action="save"] svg');
+        if (saveBtn) {
+          saveBtn.setAttribute('class', 'h-5 w-5 ' + (saved ? 'text-amber-400 fill-amber-400' : 'text-white'));
+        }
+        const cc = slide.querySelector('.comment-count');
+        if (cc) cc.textContent = String((commentsMap[reel.id] || []).length);
+      }
+
+      function resizeCanvases() {
+        document.querySelectorAll('.reel-canvas').forEach(c => {
+          const rect = c.getBoundingClientRect();
+          c.width = Math.max(300, Math.floor(rect.width));
+          c.height = Math.max(500, Math.floor(rect.height));
         });
       }
 
-      function refreshAdminQrPreview() {
-        const upi = document.getElementById('cfgUpiId').value.trim() || 'yourname@upi';
-        const merchant = document.getElementById('cfgMerchantName').value.trim() || 'CreatorFlow Studio';
-        document.getElementById('adminQrLabel').textContent = 'UPI: ' + upi;
-        const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(merchant)}&am=7500&cu=INR&tn=${encodeURIComponent('Growth Plan')}`;
-        renderQR('adminQrPreview', uri, 160);
+      function startAnimLoop() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        const SCENE_MS = 3800;
+
+        function tick(now) {
+          const list = getFilteredReels();
+          const activeReel = list[currentReelIdx];
+          const activeSlide = document.querySelector(`.reel-slide[data-reel-idx="${currentReelIdx}"]`);
+
+          if (activeSlide && activeReel) {
+            const canvas = activeSlide.querySelector('.reel-canvas');
+            if (!isPaused) {
+              drawThemeFrame(canvas, activeReel.theme || 'space', now * 0.001);
+              const elapsed = now - slideStartTime;
+              const totalScenes = activeReel.scenes.length;
+              const sceneIdx = Math.floor(elapsed / SCENE_MS) % totalScenes;
+              const scenePct = ((elapsed % SCENE_MS) / SCENE_MS) * 100;
+
+              const capEl = activeSlide.querySelector('.scene-caption');
+              const targetText = activeReel.scenes[sceneIdx];
+              if (capEl && capEl.textContent !== targetText) {
+                capEl.textContent = targetText;
+              }
+              speakLine(targetText, activeReel.id + '_' + sceneIdx);
+
+              activeSlide.querySelectorAll('[data-scene-bar]').forEach((bar, i) => {
+                if (i < sceneIdx) bar.style.width = '100%';
+                else if (i === sceneIdx) bar.style.width = scenePct + '%';
+                else bar.style.width = '0%';
+              });
+            }
+          }
+          animFrameId = requestAnimationFrame(tick);
+        }
+        animFrameId = requestAnimationFrame(tick);
       }
 
-      function renderAdminStudioOptions() {
-        const sel = document.getElementById('studioTargetOrder');
-        sel.innerHTML = '<option value="own">My Own Admin ID (Free)</option>';
-        db.orders.forEach(ord => {
-          const opt = document.createElement('option');
-          opt.value = ord.id;
-          opt.textContent = `Order: ${ord.handle} — ${ord.planName} (${ord.status})`;
-          sel.appendChild(opt);
-        });
+      function scrollToReel(idx) {
+        const list = getFilteredReels();
+        if (list.length === 0) return;
+        const clamped = Math.max(0, Math.min(list.length - 1, idx));
+        const scroller = document.getElementById('reelsScroller');
+        scroller.scrollTo({ top: clamped * scroller.clientHeight, behavior: 'smooth' });
       }
 
-      function buildDemoPack(agentKey, handle, platform, topic) {
-        if (agentKey === 'hooks') {
-          return `VIRAL HOOK & SCRIPT PACK — ${handle} (${platform})\nTopic: ${topic}\n\n• Hook 1: "Stop scrolling—here is the ₹0 shortcut for ${topic}."\n• Hook 2: "Most creators get ${topic} backwards. Watch this 30-second fix."\n• Script Structure: 0-3s Hook -> 3-15s Problem -> 15-35s 3 Crisp Steps -> 35-45s Save & Follow CTA.`;
-        }
-        if (agentKey === 'seo') {
-          return `SEO & THUMBNAIL PACK — ${handle} (${platform})\nTopic: ${topic}\n\n• High-CTR Title 1: ${topic} (Complete Free Guide)\n• High-CTR Title 2: I Tested ${topic} for 7 Days — Real Results\n• Thumbnail Idea: Split before/after visual with 3-word bold text: "₹0 SYSTEM"\n• Hashtags: #organicgrowth #reelsindia #youtubegrowth #contentcreator`;
-        }
-        if (agentKey === 'calendar') {
-          return `7-DAY ORGANIC CONTENT CALENDAR — ${handle}\nCore Theme: ${topic}\n\n• Mon: Myth-buster Reel/Short\n• Tue: Step-by-step tutorial on ${topic}\n• Wed: Interactive poll / carousel\n• Thu: Real case study demo\n• Fri: 20-second quick hack\n• Sat: Reply to top comment with video\n• Sun: Weekly recap + follower CTA`;
-        }
-        return `MONETIZATION & PITCH PACK — ${handle}\nFocus: ${topic}\n\n• Stream 1: Niche affiliate tools in pinned comments\n• Stream 2: Micro-sponsorship outreach email ready to send once averaging 5k+ views\n• Stream 3: Digital template or retainer offer linked in bio.`;
+      function openComments(reelId) {
+        activeCommentReelId = reelId;
+        const list = commentsMap[reelId] || [];
+        const box = document.getElementById('commentsList');
+        box.innerHTML = list.length === 0
+          ? '<p class="py-6 text-center text-slate-500">No comments yet. Be the first to react!</p>'
+          : list.map(c => `<div class="rounded-xl bg-slate-900 p-3"><span class="font-bold text-rose-300">${escapeHtml(c.user)}</span><p class="mt-0.5 text-slate-200">${escapeHtml(c.text)}</p></div>`).join('');
+        const m = document.getElementById('commentsModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
       }
 
-      async function runStudioAgents(agentKeys) {
-        const handle = document.getElementById('studioHandle').value.trim() || '@creator';
-        const platform = document.getElementById('studioPlatform').value;
-        const topic = document.getElementById('studioTopic').value.trim() || 'Organic growth tips';
-        const outEl = document.getElementById('studioOutput');
-        outEl.textContent = 'Generating organic growth pack...';
+      function openStory(reel) {
+        document.getElementById('storyModalCat').textContent = reel.region + ' · ' + reel.category;
+        document.getElementById('storyModalTitle').textContent = reel.title;
+        document.getElementById('storyModalBody').textContent = reel.body;
+        document.getElementById('storyModalTakeaway').textContent = reel.takeaway;
+        const m = document.getElementById('storyModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
 
+      async function refreshLiveFeed() {
+        if (!settings.backendUrl && !settings.apiKey) {
+          showToast('Saved! Add a backend URL or Gemini key to pull live daily reels.');
+          return;
+        }
+        showToast('Generating fresh daily news reels...');
         try {
-          if (apiKey) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const prompt = `Create a structured organic social media growth pack (${agentKeys.join(', ')}) for ${handle} on ${platform} about "${topic}". Focus strictly on organic retention, discovery, and monetization.`;
+          let newReels = null;
+          if (settings.backendUrl) {
+            const res = await fetch(settings.backendUrl, { redirect: 'follow' });
+            const data = await res.json();
+            if (Array.isArray(data.reels)) newReels = data.reels;
+          } else {
+            const prompt = `Generate 5 engaging short-video news reels for ${TODAY} as a strict JSON array only (no markdown). Each item: {"id":"ai1","category":"knowledge|entertainment|funny","handle":"@short.handle","region":"Country","theme":"ocean|confetti|neon|space|radar","title":"Short punchy headline","likes":12400,"scenes":["Line 1","Line 2","Line 3","Line 4"],"body":"2 short sentences","takeaway":"1 crisp takeaway"}.`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
             const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
-            if (!res.ok) throw new Error('API error');
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            lastStudioOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+            newReels = JSON.parse(txt);
+          }
+          if (Array.isArray(newReels) && newReels.length > 0) {
+            reels = newReels;
+            saveJSON(FEED_CACHE_KEY, reels);
+            renderReels();
+            showToast('Fresh daily AI reels loaded!');
+          }
+        } catch (err) {
+          showToast('Could not fetch live reels (' + err.message + ').');
+        }
+      }
+
+      // Listeners
+      const scroller = document.getElementById('reelsScroller');
+      let scrollTimer = null;
+      scroller.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const newIdx = Math.round(scroller.scrollTop / Math.max(1, scroller.clientHeight));
+          if (newIdx !== currentReelIdx) {
+            currentReelIdx = newIdx;
+            isPaused = false;
+            slideStartTime = performance.now();
+            stopSpeech();
+            document.querySelectorAll('.pause-indicator').forEach(p => p.classList.add('hidden'));
+          }
+        }, 80);
+      });
+
+      scroller.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const reel = reels.find(r => r.id === id);
+        if (!reel) return;
+        const slide = btn.closest('.reel-slide');
+
+        if (action === 'like') {
+          likesMap[id] = !likesMap[id];
+          saveJSON(LIKES_KEY, likesMap);
+          updateSlideButtons(slide, reel);
+        } else if (action === 'save') {
+          savedMap[id] = !savedMap[id];
+          saveJSON(SAVED_KEY, savedMap);
+          updateSlideButtons(slide, reel);
+          showToast(savedMap[id] ? 'Saved reel!' : 'Removed from saved.');
+        } else if (action === 'comment') {
+          openComments(id);
+        } else if (action === 'story') {
+          openStory(reel);
+        } else if (action === 'share') {
+          const txt = `${reel.title} — ${reel.takeaway}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('Reel summary copied to share!'));
           } else {
-            await new Promise(r => setTimeout(r, 250));
-            lastStudioOutput = agentKeys.map(k => buildDemoPack(k, handle, platform, topic)).join('\n\n' + '='.repeat(40) + '\n\n');
-          }
-          outEl.textContent = lastStudioOutput;
-        } catch (e) {
-          lastStudioOutput = agentKeys.map(k => buildDemoPack(k, handle, platform, topic)).join('\n\n' + '='.repeat(40) + '\n\n');
-          outEl.textContent = lastStudioOutput;
-          showToast('Used Smart Demo fallback.');
-        }
-      }
-
-      function updateAdminRevenue() {
-        const c = Number(document.getElementById('calcClients').value);
-        const f = Number(document.getElementById('calcFee').value);
-        const v = Number(document.getElementById('calcViews').value);
-        document.getElementById('calcClientsVal').textContent = c;
-        document.getElementById('calcFeeVal').textContent = formatINR(f);
-        document.getElementById('calcViewsVal').textContent = v.toLocaleString('en-IN');
-
-        const clientRev = c * f;
-        const ownRev = Math.round((v / 1000) * 45);
-        document.getElementById('revClient').textContent = formatINR(clientRev);
-        document.getElementById('revOwn').textContent = formatINR(ownRev);
-        document.getElementById('revTotal').textContent = formatINR(clientRev + ownRev);
-
-        const labels = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
-        const cSeries = labels.map(() => clientRev);
-        const oSeries = labels.map((_, i) => Math.round(ownRev * Math.pow(1.15, i)));
-
-        const ctx = document.getElementById('adminRevChart').getContext('2d');
-        if (revChart) {
-          revChart.data.datasets[0].data = cSeries;
-          revChart.data.datasets[1].data = oSeries;
-          revChart.update();
-        } else {
-          revChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-              labels,
-              datasets: [
-                { label: 'Client Orders (₹)', data: cSeries, backgroundColor: 'rgba(99,102,241,0.85)', borderRadius: 6 },
-                { label: 'Own Channel (₹)', data: oSeries, backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 6 }
-              ]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: {
-                x: { stacked: true, ticks: { color: '#94a3b8' }, grid: { display: false } },
-                y: { stacked: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
-              },
-              plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }
-            }
-          });
-        }
-      }
-
-      // ==================== USER / CUSTOMER PORTAL ====================
-      function renderUserPortalHeader() {
-        document.getElementById('userBrandName').textContent = db.payment.merchantName || 'CreatorFlow Studio';
-        document.getElementById('userWelcomeSub').textContent = `${session.name} · ${session.handle}`;
-        const myCount = db.orders.filter(o => o.userEmail === session.email).length;
-        document.getElementById('userOrderCount').textContent = myCount;
-      }
-
-      function switchUserView(view) {
-        document.querySelectorAll('.user-view').forEach(el => el.classList.add('hidden'));
-        document.getElementById('user-view-' + view).classList.remove('hidden');
-        document.querySelectorAll('.user-nav-tab').forEach(btn => {
-          const active = btn.dataset.userNav === view;
-          btn.className = 'user-nav-tab rounded-md px-3 py-1.5 text-xs font-semibold transition ' +
-            (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
-        });
-        if (view === 'store') renderUserPlans();
-        if (view === 'myorders') renderUserOrders();
-      }
-
-      let activePlanFilter = 'all';
-
-      function renderUserPlans() {
-        const grid = document.getElementById('userPlansGrid');
-        grid.innerHTML = '';
-        const filtered = db.plans.filter(p => {
-          const cycle = p.cycle === 'daily' ? 'daily' : 'monthly';
-          return activePlanFilter === 'all' || cycle === activePlanFilter;
-        });
-        filtered.forEach(plan => {
-          const isDaily = plan.cycle === 'daily';
-          const card = document.createElement('div');
-          card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between';
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="rounded-full ${isDaily ? 'bg-amber-500/15 text-amber-300' : 'bg-indigo-500/15 text-indigo-300'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(plan.badge || (isDaily ? 'Daily' : 'Monthly'))}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${isDaily ? 'Daily' : 'Monthly'}</span>
-              </div>
-              <h3 class="mt-2 text-base font-bold text-white">${escapeHtml(plan.name)}</h3>
-              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)} <span class="text-xs font-normal text-slate-400">${isDaily ? '/ day' : '/ month'}</span></p>
-              <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
-            </div>
-            <button type="button" data-buy-plan="${plan.id}" class="mt-5 w-full rounded-xl ${isDaily ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'} py-2.5 text-xs font-semibold text-white transition">Select &amp; Pay</button>
-          `;
-          grid.appendChild(card);
-        });
-      }
-
-      let publicPlanFilter = 'all';
-
-      function renderPublicPlans() {
-        const grid = document.getElementById('publicPlansGrid');
-        if (!grid) return;
-        grid.innerHTML = '';
-        const filtered = db.plans.filter(p => {
-          const cycle = p.cycle === 'daily' ? 'daily' : 'monthly';
-          return publicPlanFilter === 'all' || cycle === publicPlanFilter;
-        });
-        filtered.forEach(plan => {
-          const isDaily = plan.cycle === 'daily';
-          const card = document.createElement('div');
-          card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between text-left';
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="rounded-full ${isDaily ? 'bg-amber-500/15 text-amber-300' : 'bg-indigo-500/15 text-indigo-300'} px-2.5 py-0.5 text-[11px] font-semibold">${escapeHtml(plan.badge || (isDaily ? 'Daily' : 'Monthly'))}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${isDaily ? 'Daily' : 'Monthly'}</span>
-              </div>
-              <h3 class="mt-2 text-base font-bold text-white">${escapeHtml(plan.name)}</h3>
-              <p class="mt-1 text-2xl font-extrabold text-emerald-400">${formatINR(plan.price)} <span class="text-xs font-normal text-slate-400">${isDaily ? '/ day' : '/ month'}</span></p>
-              <p class="mt-2.5 text-xs leading-relaxed text-slate-300">${escapeHtml(plan.desc)}</p>
-            </div>
-            <button type="button" data-public-buy="${plan.id}" class="mt-5 w-full rounded-xl ${isDaily ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'} py-2.5 text-xs font-semibold text-white transition">Create Account to Buy</button>
-          `;
-          grid.appendChild(card);
-        });
-      }
-
-      function openUserCheckout(planId) {
-        const plan = db.plans.find(p => p.id === planId);
-        if (!plan) return;
-        selectedCheckoutPlanId = plan.id;
-        document.getElementById('userCheckoutBox').classList.remove('hidden');
-        document.getElementById('checkoutPlanTitle').textContent = plan.name;
-        document.getElementById('checkoutPlanPrice').textContent = formatINR(plan.price);
-        document.getElementById('checkoutVpaDisplay').textContent = `UPI: ${db.payment.upiId || 'yourname@upi'}`;
-        document.getElementById('orderHandle').value = session.handle || '';
-        document.getElementById('orderGoal').value = '';
-        document.getElementById('orderUtr').value = '';
-        document.getElementById('checkoutSupportNote').textContent = db.payment.supportContact
-          ? `Need help? Contact ${db.payment.supportContact}`
-          : '';
-
-        const rzpBtn = document.getElementById('userRazorpayBtn');
-        if (db.payment.razorpayUrl && /^https:\/\//i.test(db.payment.razorpayUrl)) {
-          rzpBtn.classList.remove('hidden');
-        } else {
-          rzpBtn.classList.add('hidden');
-        }
-
-        renderQR('userCheckoutQr', buildUpiUri(plan.price, plan.name), 176);
-        document.getElementById('userCheckoutBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-
-      function renderUserOrders() {
-        const list = document.getElementById('userOrdersList');
-        const myOrders = db.orders.filter(o => o.userEmail === session.email);
-        document.getElementById('userOrderCount').textContent = myOrders.length;
-
-        if (myOrders.length === 0) {
-          list.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">You have not purchased a plan yet. Go to "Buy Growth Plans" to get started.</div>';
-          return;
-        }
-
-        list.innerHTML = '';
-        myOrders.forEach(ord => {
-          const card = document.createElement('div');
-          card.className = 'glass-card rounded-2xl p-5 space-y-3';
-          const statusCls = ord.status === 'Delivered'
-            ? 'bg-emerald-500/15 text-emerald-300'
-            : ord.status === 'Approved'
-              ? 'bg-sky-500/15 text-sky-300'
-              : 'bg-amber-500/15 text-amber-300';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-white">${escapeHtml(ord.planName)} · ${formatINR(ord.amount)}</h3>
-                <p class="text-xs text-slate-400">${escapeHtml(ord.handle)} (${escapeHtml(ord.platform)}) · UTR: ${escapeHtml(ord.utr)}</p>
-              </div>
-              <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${statusCls}">${escapeHtml(ord.status)}</span>
-            </div>
-            <p class="text-xs text-slate-300"><strong>Focus:</strong> ${escapeHtml(ord.goal)}</p>
-            ${ord.deliverable
-              ? `<div class="rounded-xl border border-emerald-500/25 bg-slate-950/80 p-4">
-                   <div class="mb-2 flex items-center justify-between">
-                     <span class="text-xs font-bold text-emerald-400">Your Delivered AI Growth Pack</span>
-                     <button type="button" data-copy-deliv="${ord.id}" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-700">Copy Pack</button>
-                   </div>
-                   <pre class="max-h-60 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-slate-200">${escapeHtml(ord.deliverable)}</pre>
-                 </div>`
-              : `<div class="rounded-xl bg-slate-900/70 p-3 text-xs text-slate-400">Waiting for Admin to verify your payment and attach your custom AI growth pack.</div>`}
-          `;
-          list.appendChild(card);
-        });
-      }
-
-      // ==================== EVENT LISTENERS ====================
-      document.querySelectorAll('[data-auth-tab]').forEach(btn => {
-        btn.addEventListener('click', () => setAuthTab(btn.dataset.authTab));
-      });
-
-      document.getElementById('userSignUpForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('regEmail').value.trim().toLowerCase();
-        if (db.users.some(u => u.email === email)) {
-          return showAuthError('An account with this email already exists. Please sign in.');
-        }
-        let handle = document.getElementById('regHandle').value.trim();
-        if (!handle.startsWith('@')) handle = '@' + handle;
-        const passHash = await sha256Hex(document.getElementById('regPassword').value);
-        const user = {
-          id: 'u_' + Date.now(),
-          name: document.getElementById('regName').value.trim(),
-          email,
-          handle,
-          niche: document.getElementById('regNiche').value.trim(),
-          passHash
-        };
-        db.users.push(user);
-        await saveDB();
-        setSession({ role: 'user', email: user.email, name: user.name, handle: user.handle });
-        renderAppForSession();
-        showToast('Account created! Welcome, ' + user.name);
-      });
-
-      document.getElementById('userSignInForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-        const passHash = await sha256Hex(document.getElementById('loginPassword').value);
-        const user = db.users.find(u => u.email === email && u.passHash === passHash);
-        if (!user) return showAuthError('Invalid email or password. Create an account if you are new.');
-        setSession({ role: 'user', email: user.email, name: user.name, handle: user.handle });
-        renderAppForSession();
-        showToast('Signed in as ' + user.name);
-      });
-
-      document.getElementById('adminSignInForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const uid = document.getElementById('adminUser').value.trim();
-        const pass = document.getElementById('adminPass').value;
-        const passHash = await sha256Hex(pass);
-        if (uid === ADMIN_ID && passHash === ADMIN_PASS_HASH) {
-          setSession({ role: 'admin', name: 'Admin' });
-          renderAppForSession();
-          showToast('Welcome back, Admin!');
-        } else {
-          showAuthError('Invalid Admin User ID or Password.');
-        }
-      });
-
-      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-        setSession(null);
-        renderAppForSession();
-        showToast('Logged out of Admin.');
-      });
-
-      document.getElementById('userLogoutBtn').addEventListener('click', () => {
-        setSession(null);
-        renderAppForSession();
-        showToast('Logged out.');
-      });
-
-      // Admin nav & actions
-      document.querySelectorAll('[data-admin-nav]').forEach(btn => {
-        btn.addEventListener('click', () => switchAdminView(btn.dataset.adminNav));
-      });
-
-      ['cfgUpiId', 'cfgMerchantName'].forEach(id => {
-        document.getElementById(id).addEventListener('input', refreshAdminQrPreview);
-      });
-
-      document.getElementById('adminSavePaymentBtn').addEventListener('click', async () => {
-        db.payment.upiId = document.getElementById('cfgUpiId').value.trim() || 'yourname@upi';
-        db.payment.merchantName = document.getElementById('cfgMerchantName').value.trim() || 'CreatorFlow Studio';
-        db.payment.razorpayUrl = document.getElementById('cfgRazorpayUrl').value.trim();
-        db.payment.supportContact = document.getElementById('cfgSupportContact').value.trim();
-        await saveDB();
-        refreshAdminQrPreview();
-        showToast('Payment VPA & settings published to all users!');
-      });
-
-      document.getElementById('adminSavePlansBtn').addEventListener('click', async () => {
-        document.querySelectorAll('[data-plan-field]').forEach(el => {
-          const idx = Number(el.dataset.planIdx);
-          const field = el.dataset.planField;
-          if (db.plans[idx]) {
-            db.plans[idx][field] = field === 'price' ? Math.max(1, Number(el.value || 1)) : el.value.trim();
-          }
-        });
-        await saveDB();
-        showToast('Storefront plans updated for all users!');
-      });
-
-      document.getElementById('adminOrdersBody').addEventListener('click', async (e) => {
-        const approveId = e.target.getAttribute('data-approve-order');
-        if (approveId) {
-          const ord = db.orders.find(o => o.id === approveId);
-          if (ord) {
-            ord.status = 'Approved';
-            await saveDB();
-            renderAdminOrders();
-            showToast('Order approved!');
-          }
-          return;
-        }
-        const fulfillId = e.target.getAttribute('data-fulfill-order');
-        if (fulfillId) {
-          const ord = db.orders.find(o => o.id === fulfillId);
-          if (ord) {
-            switchAdminView('studio');
-            document.getElementById('studioTargetOrder').value = ord.id;
-            document.getElementById('studioHandle').value = ord.handle;
-            document.getElementById('studioPlatform').value = ord.platform;
-            document.getElementById('studioTopic').value = ord.goal;
-            showToast('Loaded client order into AI Studio.');
+            showToast('Ready to share!');
           }
         }
       });
 
-      document.getElementById('pullCloudBtn').addEventListener('click', async () => {
-        if (!gasUrl) return showToast('Connect your Google Sheet URL first via Google Sync.');
-        await pullFromGoogleSheet(false);
-        renderAdminOrders();
+      document.getElementById('commentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('commentInput');
+        const text = input.value.trim();
+        if (!text || !activeCommentReelId) return;
+        if (!commentsMap[activeCommentReelId]) commentsMap[activeCommentReelId] = [];
+        commentsMap[activeCommentReelId].unshift({ user: '@you', text });
+        saveJSON(COMMENTS_KEY, commentsMap);
+        input.value = '';
+        openComments(activeCommentReelId);
+        const reel = reels.find(r => r.id === activeCommentReelId);
+        const slide = document.querySelector(`.reel-slide[data-reel-id="${activeCommentReelId}"]`);
+        if (slide && reel) updateSlideButtons(slide, reel);
       });
 
-      // Studio actions
-      document.querySelectorAll('.agent-card').forEach(card => {
-        card.addEventListener('click', () => {
-          selectedAgent = card.dataset.agent;
-          document.querySelectorAll('.agent-card').forEach(c => c.classList.toggle('active', c.dataset.agent === selectedAgent));
-          document.getElementById('studioAgentTitle').textContent = card.querySelector('h3').textContent;
+      function setCategory(cat) {
+        activeCat = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          const active = b.dataset.cat === cat;
+          b.className = 'cat-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs transition ' +
+            (active ? 'bg-white/10 font-bold text-white' : 'font-semibold text-slate-300 hover:bg-white/5');
         });
+        document.querySelectorAll('.cat-btn-mob').forEach(b => {
+          const active = b.dataset.cat === cat;
+          b.className = 'cat-btn-mob shrink-0 rounded-full px-2.5 py-1 text-[11px] transition ' +
+            (active ? 'bg-white font-bold text-slate-950' : 'glass-pill font-semibold text-white');
+        });
+        renderReels();
+      }
+
+      document.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => setCategory(btn.dataset.cat));
       });
 
-      document.getElementById('adminAgentForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        runStudioAgents([selectedAgent]);
-      });
-      document.getElementById('studioRunAllBtn').addEventListener('click', () => {
-        runStudioAgents(['hooks', 'seo', 'calendar', 'monetize']);
-      });
-      document.getElementById('studioCopyBtn').addEventListener('click', () => copyText(lastStudioOutput));
-      document.getElementById('studioDeliverBtn').addEventListener('click', async () => {
-        const targetId = document.getElementById('studioTargetOrder').value;
-        if (targetId === 'own') return showToast('Select a client order in the dropdown to deliver.');
-        if (!lastStudioOutput) return showToast('Run an AI agent first to generate content.');
-        const ord = db.orders.find(o => o.id === targetId);
-        if (ord) {
-          ord.deliverable = lastStudioOutput;
-          ord.status = 'Delivered';
-          await saveDB();
-          showToast('Delivered AI growth pack to ' + ord.handle + '!');
+      document.getElementById('prevReelBtn').addEventListener('click', () => scrollToReel(currentReelIdx - 1));
+      document.getElementById('nextReelBtn').addEventListener('click', () => scrollToReel(currentReelIdx + 1));
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); scrollToReel(currentReelIdx + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); scrollToReel(currentReelIdx - 1); }
+        else if (e.key === ' ') {
+          e.preventDefault();
+          isPaused = !isPaused;
+          const activeSlide = document.querySelector(`.reel-slide[data-reel-idx="${currentReelIdx}"]`);
+          if (activeSlide) activeSlide.querySelector('.pause-indicator').classList.toggle('hidden', !isPaused);
+          if (isPaused) stopSpeech();
         }
       });
 
-      // Revenue sliders
-      ['calcClients', 'calcFee', 'calcViews'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateAdminRevenue);
+      document.getElementById('voiceToggleBtn').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        const icon = document.getElementById('voiceIcon');
+        icon.setAttribute('data-lucide', voiceEnabled ? 'volume-2' : 'volume-x');
+        if (window.lucide) window.lucide.createIcons();
+        if (!voiceEnabled) stopSpeech();
+        else lastSpokenKey = '';
+        showToast(voiceEnabled ? 'Voiceover narration ON' : 'Voiceover muted');
       });
 
-      // User nav & checkout actions
-      document.querySelectorAll('[data-user-nav]').forEach(btn => {
-        btn.addEventListener('click', () => switchUserView(btn.dataset.userNav));
-      });
-
-      document.getElementById('userPlansGrid').addEventListener('click', (e) => {
-        const planId = e.target.getAttribute('data-buy-plan');
-        if (planId) openUserCheckout(planId);
-      });
-
-      document.getElementById('userCopyVpaBtn').addEventListener('click', () => {
-        copyText(db.payment.upiId || 'yourname@upi');
-      });
-
-      document.getElementById('userRazorpayBtn').addEventListener('click', () => {
-        if (db.payment.razorpayUrl) window.open(db.payment.razorpayUrl, '_blank', 'noopener,noreferrer');
-      });
-
-      document.getElementById('userOrderForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const plan = db.plans.find(p => p.id === selectedCheckoutPlanId);
-        if (!plan) return;
-        const ord = {
-          id: 'ord_' + Date.now(),
-          userEmail: session.email,
-          handle: document.getElementById('orderHandle').value.trim(),
-          platform: document.getElementById('orderPlatform').value,
-          planName: plan.name,
-          amount: plan.price,
-          goal: document.getElementById('orderGoal').value.trim(),
-          utr: document.getElementById('orderUtr').value.trim(),
-          status: 'Pending',
-          deliverable: ''
-        };
-        db.orders.unshift(ord);
-        await saveDB();
-        renderUserPortalHeader();
-        document.getElementById('userCheckoutBox').classList.add('hidden');
-        switchUserView('myorders');
-        showToast('Order submitted! Admin will verify your UTR and deliver your pack.');
-      });
-
-      document.getElementById('userOrdersList').addEventListener('click', (e) => {
-        const id = e.target.getAttribute('data-copy-deliv');
-        if (id) {
-          const ord = db.orders.find(o => o.id === id);
-          if (ord && ord.deliverable) copyText(ord.deliverable);
-        }
-      });
-
-      // Modals
-      function openModal(id) {
-        const m = document.getElementById(id);
+      function openSettings() {
+        document.getElementById('backendUrlInput').value = settings.backendUrl || '';
+        document.getElementById('geminiKeyInput').value = settings.apiKey || '';
+        const m = document.getElementById('settingsModal');
         m.classList.remove('hidden');
         m.classList.add('flex');
       }
-      function closeModal(id) {
-        const m = document.getElementById(id);
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
+      document.getElementById('sidebarSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('topSettingsBtn').addEventListener('click', openSettings);
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        settings.backendUrl = document.getElementById('backendUrlInput').value.trim();
+        settings.apiKey = document.getElementById('geminiKeyInput').value.trim();
+        saveJSON(SETTINGS_KEY, settings);
+        document.getElementById('sidebarAiBadge').textContent = (settings.backendUrl || settings.apiKey) ? 'AI Live' : 'Curated';
+        document.getElementById('settingsModal').classList.add('hidden');
+        document.getElementById('settingsModal').classList.remove('flex');
+        refreshLiveFeed();
+      });
+
+      document.getElementById('resetFeedBtn').addEventListener('click', () => {
+        settings = { backendUrl: '', apiKey: '' };
+        reels = DEFAULT_REELS;
+        saveJSON(SETTINGS_KEY, settings);
+        saveJSON(FEED_CACHE_KEY, reels);
+        document.getElementById('sidebarAiBadge').textContent = 'Curated';
+        document.getElementById('settingsModal').classList.add('hidden');
+        document.getElementById('settingsModal').classList.remove('flex');
+        renderReels();
+        showToast('Restored curated Reels feed.');
+      });
+
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
-      });
-
-      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
-        document.getElementById('gasUrlInput').value = gasUrl;
-        document.getElementById('gasCodeBlock').textContent = GAS_TEMPLATE;
-        openModal('syncModal');
-      });
-
-      document.getElementById('copyGasCodeBtn').addEventListener('click', () => copyText(GAS_TEMPLATE));
-
-      document.querySelectorAll('[data-public-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
-          publicPlanFilter = btn.dataset.publicFilter;
-          document.querySelectorAll('[data-public-filter]').forEach(b => {
-            const active = b.dataset.publicFilter === publicPlanFilter;
-            b.className = 'public-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition ' +
-              (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
-          });
-          renderPublicPlans();
+          const m = document.getElementById(btn.getAttribute('data-close-modal'));
+          m.classList.add('hidden');
+          m.classList.remove('flex');
         });
       });
 
-      document.getElementById('publicPlansGrid').addEventListener('click', (e) => {
-        const pid = e.target.getAttribute('data-public-buy');
-        if (!pid) return;
-        setAuthTab('signup');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('Create a free account to pay via UPI / Razorpay.');
-      });
-
-      document.querySelectorAll('[data-plan-filter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activePlanFilter = btn.dataset.planFilter;
-          document.querySelectorAll('[data-plan-filter]').forEach(b => {
-            const active = b.dataset.planFilter === activePlanFilter;
-            b.className = 'plan-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition ' +
-              (active ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
-          });
-          renderUserPlans();
-        });
-      });
-
-      document.getElementById('adminResetPlansBtn').addEventListener('click', async () => {
-        db.plans = JSON.parse(JSON.stringify(defaultDB.plans));
-        await saveDB();
-        renderAdminPayments();
-        showToast('Loaded all 6 Daily & Monthly default packages!');
-      });
-
-      document.getElementById('saveGasUrlBtn').addEventListener('click', async () => {
-        const val = document.getElementById('gasUrlInput').value.trim();
-        const statusEl = document.getElementById('gasTestStatus');
-        if (val && !/^https:\/\/script\.google\.com\/macros\/s\/.*\/exec$/i.test(val)) {
-          statusEl.className = 'mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300';
-          statusEl.textContent = 'URL must start with https://script.google.com/macros/s/ and end with /exec (not /dev).';
-          return;
+      window.addEventListener('resize', resizeCanvases);
+      window.addEventListener('load', () => {
+        if (settings.backendUrl || settings.apiKey) {
+          document.getElementById('sidebarAiBadge').textContent = 'AI Live';
         }
-        gasUrl = val;
-        saveLS(GAS_URL_STORE, gasUrl);
-        updateStatusDots();
-        if (!gasUrl) {
-          statusEl.className = 'mt-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] text-slate-300';
-          statusEl.textContent = 'Disconnected Google Sheet sync (using browser storage only).';
-          return;
-        }
-        statusEl.className = 'mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] text-sky-300';
-        statusEl.textContent = 'Testing write & read with your Google Sheet...';
-        const w = await pushToGoogleSheet(false);
-        const r = await pullFromGoogleSheet(true);
-        if (w.ok && r.ok) {
-          statusEl.className = 'mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-300';
-          statusEl.textContent = 'Connected & verified! Check cell A1 in your Google Sheet—your data is saved.';
-          showToast('Google Sheet connected & verified!');
-        } else {
-          statusEl.className = 'mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300';
-          statusEl.textContent = 'Sync failed: ' + (r.reason || w.reason || 'Check Apps Script deployment settings ("Execute as: Me", "Who has access: Anyone").');
-        }
+        renderReels();
       });
-
-      document.getElementById('exportBackupBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'creatorflow-portal-backup.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Backup downloaded!');
-      });
-
-      document.getElementById('importBackupInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (parsed && parsed.payment && Array.isArray(parsed.plans)) {
-              db = parsed;
-              await saveDB();
-              renderAdminOrders();
-              showToast('Backup restored!');
-              closeModal('syncModal');
-            } else {
-              showToast('Invalid backup file.');
-            }
-          } catch (err) {
-            showToast('Could not parse JSON file.');
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('openApiModalBtn').addEventListener('click', () => {
-        document.getElementById('geminiKeyInput').value = apiKey;
-        openModal('apiModal');
-      });
-      document.getElementById('saveApiBtn').addEventListener('click', () => {
-        apiKey = document.getElementById('geminiKeyInput').value.trim();
-        saveLS(API_KEY_STORE, apiKey);
-        updateStatusDots();
-        closeModal('apiModal');
-        showToast(apiKey ? 'Gemini Live AI connected!' : 'Using Smart Demo.');
-      });
-      document.getElementById('clearApiBtn').addEventListener('click', () => {
-        apiKey = '';
-        saveLS(API_KEY_STORE, '');
-        updateStatusDots();
-        closeModal('apiModal');
-        showToast('Cleared API key.');
-      });
-
-      function updateBonusLedgerDisplay() {
-        const approvedCount = db.orders.filter(o => o.status !== 'Pending').length;
-        const usdPer = Math.max(0, Number(document.getElementById('bonusUsdInput').value || 0));
-        const rate = Math.max(1, Number(document.getElementById('bonusRateInput').value || 84.5));
-        const totalUsd = approvedCount * usdPer;
-        const totalInr = Math.round(totalUsd * rate);
-        document.getElementById('kpiBonusTotalInr').textContent = formatINR(totalInr);
-        document.getElementById('kpiBonusMeta').textContent = `${approvedCount} approved txn${approvedCount === 1 ? '' : 's'} · $${totalUsd} USD (@ ₹${rate})`;
-      }
-
-      ['bonusUsdInput', 'bonusRateInput'].forEach(id => {
-        document.getElementById(id).addEventListener('change', async () => {
-          db.bonusConfig = {
-            usdPerTxn: Math.max(0, Number(document.getElementById('bonusUsdInput').value || 0)),
-            usdToInrRate: Math.max(1, Number(document.getElementById('bonusRateInput').value || 84.5))
-          };
-          updateBonusLedgerDisplay();
-          await saveDB();
-        });
-      });
-
-      // Init
-      (async function init() {
-        updateStatusDots();
-        if (gasUrl) await pullFromGoogleSheet(true);
-        renderAppForSession();
-        if (window.lucide) window.lucide.createIcons();
-      })();
     })();
   </script>
 </body>
